@@ -127,12 +127,14 @@ pub struct Argument<T> {
 pub enum CallKind {
     Function,
     Entity(Loc<()>),
-    Pipeline {
+    Dynamic {
+        inst_loc: Loc<()>,
+        dyn_loc: Loc<()>,
+    },
+    FixedPipeline {
         inst_loc: Loc<()>,
         depth: Loc<TypeExpression>,
-        /// An expression ID for which the type inferer will infer the depth of the instantiated
-        /// pipeline, i.e. inst(<this>)
-        depth_typeexpr_id: ExprID,
+        tid: ExprID,
     },
 }
 
@@ -196,7 +198,7 @@ pub enum IncompleteExpression {
     IncompleteDot {
         base: Box<Loc<Expression>>,
         has_inst: bool,
-        has_depth: bool,
+        has_latency: bool,
     },
 }
 

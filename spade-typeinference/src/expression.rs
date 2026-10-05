@@ -142,7 +142,7 @@ impl TypeState {
                         ),
                         stage.loc(),
                         &total_offset,
-                        ConstraintSource::PipelineRegOffset{reg: expr.loc(), total: self.get_pipeline_state(expr)?.total_depth.loc()}
+                        ConstraintSource::PipelineRegOffset{reg: expr.loc(), total: self.get_pipeline_state(expr)?.latency_loc}
                     );
                     // Safe unwrap, depth is a fresh type var
                     self.unify_without_checking_constraints(&depth, &total_offset, ctx).unwrap()
@@ -1012,17 +1012,13 @@ impl TypeState {
             }
 
             let outer_pipeline_state = self.owned.pipeline_state.take();
-            if let UnitKind::Pipeline {
-                depth,
-                depth_typeexpr_id,
-            } = &unit_kind.inner
+            if let UnitKind::Pipeline(latency) = &unit_kind.inner
             {
                 self.setup_pipeline_state(
                     unit_kind,
                     body,
                     generic_list,
-                    depth,
-                    depth_typeexpr_id,
+                    latency,
                     ctx,
                 )?;
             }

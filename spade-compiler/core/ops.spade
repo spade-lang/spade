@@ -18,6 +18,11 @@ pub trait Pipeline<#int Depth, Args, Output> {
     pipeline(Depth) call(self, clk: clock, args: Args) -> Output;
 }
 
+#[spadec_paren_sugar]
+pub trait Dyn<Args, Output> {
+    pipeline(dyn) call(self, clk: clock, args: Args) -> Output;
+}
+
 pub trait PartialEq {
     fn eq(self, rhs: Self) -> bool;
     fn ne(self, rhs: Self) -> bool;

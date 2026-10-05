@@ -16,10 +16,10 @@ error: Unexpected `inst` for function call
   ┌─ testinput:8:5
   │
 2 │     pub fn foo() -> bool { true }
-  │         -- foo is defined as a function here
+  │         -- `foo` is defined as a function here
   ·
 8 │     inst foo()
-  │     ^^^^ --- Because foo is a function
+  │     ^^^^ --- Because `foo` is a function
   │     │     
   │     Unexpected `inst`
   │

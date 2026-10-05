@@ -3,7 +3,7 @@ use core::macros::{include, include_bytes};
 use core::marker::{Copy, Data};
 
 use core::ops::Number;
-use core::ops::{Entity, Fn, Pipeline};
+use core::ops::{Dyn, Entity, Fn, Pipeline};
 use core::ops::{PartialEq, PartialOrd};
 use core::ops::{
     WrappingAdd, WrappingMul, WrappingNeg, WrappingSub, WrappingShl,

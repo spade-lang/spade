@@ -6,8 +6,8 @@ use spade_common::{
 use spade_types::meta_types::MetaType;
 
 use crate::{
-    ConstGeneric, Generic, Parameter, ParameterList, TraitName, TraitSpec, TypeExpression,
-    TypeParam, TypeSpec, UnitHead, UnitKind, symbol_table::GenericArg,
+    ConstGeneric, Generic, Parameter, ParameterList, PipelineLatency, TraitName, TraitSpec,
+    TypeExpression, TypeParam, TypeSpec, UnitHead, UnitKind, symbol_table::GenericArg,
 };
 
 pub trait MaybePrettyPrint {
@@ -249,6 +249,15 @@ impl PrettyPrint for TypeParam {
     }
 }
 
+impl PrettyPrint for PipelineLatency {
+    fn pretty_print(&self) -> String {
+        match self {
+            PipelineLatency::Dynamic(_) => "dyn".to_string(),
+            PipelineLatency::Fixed { depth, tid: _ } => depth.pretty_print(),
+        }
+    }
+}
+
 impl PrettyPrint for UnitKind {
     fn pretty_print(&self) -> String {
         match self {
@@ -256,10 +265,7 @@ impl PrettyPrint for UnitKind {
             UnitKind::Function(crate::FunctionKind::Struct) => "struct".to_string(),
             UnitKind::Function(crate::FunctionKind::Enum) => "enum variant".to_string(),
             UnitKind::Entity => "entity".to_string(),
-            UnitKind::Pipeline {
-                depth,
-                depth_typeexpr_id: _,
-            } => format!("pipeline({})", depth.pretty_print()),
+            UnitKind::Pipeline(latency) => format!("pipeline({})", latency.pretty_print()),
         }
     }
 }

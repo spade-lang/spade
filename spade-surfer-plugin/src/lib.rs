@@ -863,17 +863,20 @@ fn descriptive_loc(expr: &Loc<Expression>) -> Option<Loc<()>> {
         } => Some(match &call_kind {
             CallKind::Function => name.loc(),
             CallKind::Entity(kw) => ().between_locs(kw, name),
-            CallKind::Pipeline { inst_loc, .. } => ().between_locs(inst_loc, name),
+            CallKind::Dynamic { inst_loc, .. } => ().between_locs(inst_loc, name),
+            CallKind::FixedPipeline { inst_loc, .. } => ().between_locs(inst_loc, name),
         }),
         spade_hir::ExprKind::Call { kind, callee, .. } => Some(match &kind {
             CallKind::Function => callee.loc(),
             CallKind::Entity(kw) => ().between_locs(kw, callee),
-            CallKind::Pipeline { inst_loc, .. } => ().between_locs(inst_loc, callee),
+            CallKind::Dynamic { inst_loc, .. } => ().between_locs(inst_loc, callee),
+            CallKind::FixedPipeline { inst_loc, .. } => ().between_locs(inst_loc, callee),
         }),
         spade_hir::ExprKind::AssociatedCall { kind, name, .. } => Some(match &kind {
             CallKind::Function => name.loc(),
             CallKind::Entity(kw) => ().between_locs(kw, name),
-            CallKind::Pipeline { inst_loc, .. } => ().between_locs(inst_loc, name),
+            CallKind::Dynamic { inst_loc, .. } => ().between_locs(inst_loc, name),
+            CallKind::FixedPipeline { inst_loc, .. } => ().between_locs(inst_loc, name),
         }),
         spade_hir::ExprKind::BinaryOperator(_, op, _) => Some(op.loc()),
         spade_hir::ExprKind::TupleLiteral(_)

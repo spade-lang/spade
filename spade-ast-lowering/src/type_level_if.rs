@@ -10,6 +10,7 @@ use spade_hir::Block;
 use spade_hir::ExecutableItem;
 use spade_hir::Expression;
 use spade_hir::PatternKind;
+use spade_hir::PipelineLatency;
 use spade_hir::Statement;
 use spade_hir::TypeExpression;
 use spade_hir::UnitKind;
@@ -139,14 +140,17 @@ pub fn expand_gen_expr(mut unit: Loc<Unit>, ctx: &mut Context) -> Result<Loc<Uni
         let kind = match &unit.head.unit_kind.inner {
             UnitKind::Function(_) => CallKind::Function,
             UnitKind::Entity => CallKind::Entity(().nowhere()),
-            UnitKind::Pipeline {
-                depth,
-                depth_typeexpr_id: _,
-            } => CallKind::Pipeline {
+            UnitKind::Pipeline(PipelineLatency::Dynamic(loc)) => CallKind::Dynamic {
                 inst_loc: ().nowhere(),
-                depth: depth.clone(),
-                depth_typeexpr_id: ctx.idtracker.next(),
+                dyn_loc: *loc,
             },
+            UnitKind::Pipeline(PipelineLatency::Fixed { depth, tid: _ }) => {
+                CallKind::FixedPipeline {
+                    inst_loc: ().nowhere(),
+                    depth: depth.clone(),
+                    tid: ctx.idtracker.next(),
+                }
+            }
         };
 
         let args = ArgumentList::Positional(
@@ -238,10 +242,8 @@ pub fn expand_gen_expr(mut unit: Loc<Unit>, ctx: &mut Context) -> Result<Loc<Uni
             let pipeline_depth = match &unit.head.unit_kind.inner {
                 UnitKind::Function(_) => None,
                 UnitKind::Entity => None,
-                UnitKind::Pipeline {
-                    depth,
-                    depth_typeexpr_id: _,
-                } => Some(depth),
+                UnitKind::Pipeline(PipelineLatency::Dynamic(_)) => None,
+                UnitKind::Pipeline(PipelineLatency::Fixed { depth, tid: _ }) => Some(depth),
             };
             let pipeline_reg = pipeline_depth
                 .map(|depth| {
@@ -320,10 +322,8 @@ pub fn expand_gen_expr(mut unit: Loc<Unit>, ctx: &mut Context) -> Result<Loc<Uni
             let pipeline_depth = match &unit.head.unit_kind.inner {
                 UnitKind::Function(_) => None,
                 UnitKind::Entity => None,
-                UnitKind::Pipeline {
-                    depth,
-                    depth_typeexpr_id: _,
-                } => Some(depth),
+                UnitKind::Pipeline(PipelineLatency::Dynamic(_)) => None,
+                UnitKind::Pipeline(PipelineLatency::Fixed { depth, tid: _ }) => Some(depth),
             };
             let pipeline_reg = pipeline_depth
                 .map(|depth| {

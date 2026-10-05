@@ -21,8 +21,8 @@ use spade_ast::{
     ArgumentList, ArgumentPattern, Attribute, AttributeList, BitLiteral, Block, CallKind,
     EnumVariant, Expression, FloatingNodes, Inequality, IntLiteral, Item, MacroPattern,
     MacroRepetitions, ModuleBody, NamedArgument, NamedTurbofish, ParameterList, ParseCtx, Pattern,
-    PipelineStageReference, Statement, TraitSpec, TurbofishInner, TypeDeclaration, TypeExpression,
-    TypeParam, TypeSpec, Unit, UnitHead, UnitKind, WhereClause, WireMarker,
+    PipelineLatency, PipelineStageReference, Statement, TraitSpec, TurbofishInner, TypeDeclaration,
+    TypeExpression, TypeParam, TypeSpec, Unit, UnitHead, UnitKind, WhereClause, WireMarker,
 };
 use spade_common::location_info::{AsLabel, FullSpan, HasCodespan, Loc, WithLocation, lspan};
 use spade_common::name::{Identifier, Path, PathSegment, Visibility};
@@ -630,7 +630,7 @@ impl<'a> Parser<'a> {
         let pipeline_depth = if self.peek_kind(&TokenKind::OpenParen)? {
             Some(self.surrounded(
                 &TokenKind::OpenParen,
-                |s| s.type_expression(),
+                Self::pipeline_latency,
                 &TokenKind::CloseParen,
             )?)
         } else {
@@ -2110,26 +2110,34 @@ impl<'a> Parser<'a> {
         }
     }
 
+    pub fn pipeline_latency(&mut self) -> Result<PipelineLatency> {
+        if let Some(din) = self.peek_and_eat(&TokenKind::Dyn)? {
+            Ok(PipelineLatency::Dynamic(din.loc()))
+        } else {
+            Ok(PipelineLatency::Fixed(self.type_expression()?))
+        }
+    }
+
     pub fn unit_kind(&mut self, start_token: &Token) -> Result<Option<Loc<UnitKind>>> {
         match start_token.kind {
             TokenKind::Pipeline => {
                 self.eat_unconditional()?;
-                let (depth, depth_span) = self.surrounded(
+                let (latency, latency_span) = self.surrounded(
                     &TokenKind::OpenParen,
-                    |s| match s.type_expression() {
-                        Ok(t) => Ok(t),
+                    |s| match s.pipeline_latency() {
+                        Ok(l) => Ok(l),
                         Err(diag) => Err(diag.secondary_label(
                             ().at(s.file_id(), start_token),
-                            "Pipelines require a pipeline depth",
+                            "Pipelines require `dyn` or a pipeline depth",
                         )),
                     },
                     &TokenKind::CloseParen,
                 )?;
 
-                Ok(Some(UnitKind::Pipeline(depth).between(
+                Ok(Some(UnitKind::Pipeline(latency).between(
                     self.file_id(),
                     start_token,
-                    &depth_span,
+                    &latency_span,
                 )))
             }
             TokenKind::Function => {

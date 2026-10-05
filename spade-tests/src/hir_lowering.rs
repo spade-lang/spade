@@ -2884,3 +2884,71 @@ code_compiles! {
     }
     "#
 }
+code_compiles! {
+    dynamic_pipelines_work,
+    "
+        pipeline(dyn) pipe(clk: clock) {
+        reg;
+        reg*8;
+        }
+
+        entity main(clk: clock) {
+            inst(dyn) pipe(clk);
+        }
+    "
+}
+
+snapshot_error! {
+    dynamic_pipelines_require_dyn_inst,
+    "
+        pipeline(dyn) pipe(clk: clock) {
+        reg;
+        }
+
+        entity main(clk: clock) {
+            inst(3) pipe(clk);
+        }
+    "
+}
+
+snapshot_error! {
+    fixed_pipelines_require_depth_inst,
+    "
+        pipeline(1) pipe(clk: clock) {
+        reg;
+        }
+
+        entity main(clk: clock) {
+            inst(dyn) pipe(clk);
+        }
+    "
+}
+
+snapshot_error! {
+    fixed_pipelines_cannot_stall,
+    "
+        pipeline(3) pipe(clk: clock) {
+        reg;
+        reg[false];
+        reg;
+        }
+
+        entity main(clk: clock) {
+            inst(3) pipe(clk);
+        }
+    "
+}
+
+code_compiles! {
+    lambda_dyn_pipeline_works,
+    "
+        entity main(clk: clock) {
+            let f = pipeline(dyn) |clk| {
+                reg;
+                reg[false];
+                reg;
+            };
+            f.inst(dyn) call(clk, ());
+        }
+    "
+}

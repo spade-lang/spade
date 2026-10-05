@@ -298,16 +298,19 @@ impl ServerBackend {
                                 _,
                                 IncompleteExpression::IncompleteDot {
                                     base: target,
-                                    has_depth,
+                                    has_latency,
                                     has_inst,
                                 },
-                            ) => Some((target, *has_inst, *has_depth)),
+                            ) => Some((target, *has_inst, *has_latency)),
                             spade_hir::ExprKind::MethodCall {
                                 target, call_kind, ..
                             } => Some(match call_kind {
                                 spade_hir::expression::CallKind::Function => (target, false, false),
                                 spade_hir::expression::CallKind::Entity(_) => (target, true, false),
-                                spade_hir::expression::CallKind::Pipeline { .. } => {
+                                spade_hir::expression::CallKind::Dynamic { .. } => {
+                                    (target, true, true)
+                                }
+                                spade_hir::expression::CallKind::FixedPipeline { .. } => {
                                     (target, true, true)
                                 }
                             }),
@@ -353,7 +356,7 @@ impl ServerBackend {
                     QueryThing::Executable(_) => None,
                 };
 
-                info.and_then(|(target, has_inst, has_depth)| {
+                info.and_then(|(target, has_inst, has_latency)| {
                     if !target.contains_start(loc) {
                         let ty = target.get_type(ts);
 
@@ -363,7 +366,7 @@ impl ServerBackend {
                             ts,
                             symtab.symtab(),
                             has_inst,
-                            has_depth,
+                            has_latency,
                         )
                     } else {
                         None
@@ -393,7 +396,7 @@ trait UnitKindExt {
     fn label_snippet(
         &self,
         has_inst: bool,
-        has_depth: bool,
+        has_latency: bool,
         snippet_builder: &mut SnippetBuilder,
     ) -> (String, String);
 }
@@ -401,7 +404,7 @@ impl UnitKindExt for UnitKind {
     fn label_snippet(
         &self,
         has_inst: bool,
-        has_depth: bool,
+        has_latency: bool,
         snippet_builder: &mut SnippetBuilder,
     ) -> (String, String) {
         match self {
@@ -414,22 +417,22 @@ impl UnitKindExt for UnitKind {
                     "".to_string()
                 },
             ),
-            spade_hir::UnitKind::Pipeline {
-                depth,
-                depth_typeexpr_id: _,
-            } => {
-                let depth = match &depth.inner {
-                    spade_hir::TypeExpression::Integer(val) => format!("{val}"),
-                    spade_hir::TypeExpression::Bool(_)
-                    | spade_hir::TypeExpression::String(_)
-                    | spade_hir::TypeExpression::TypeSpec(_)
-                    | spade_hir::TypeExpression::ConstGeneric(_) => {
-                        format!("${{{}}}", snippet_builder.next())
-                    }
+            spade_hir::UnitKind::Pipeline(lat) => {
+                let latency = match lat {
+                    spade_hir::PipelineLatency::Dynamic(_) => "dyn".to_string(),
+                    spade_hir::PipelineLatency::Fixed { depth, .. } => match &depth.inner {
+                        spade_hir::TypeExpression::Integer(val) => format!("{val}"),
+                        spade_hir::TypeExpression::Bool(_)
+                        | spade_hir::TypeExpression::String(_)
+                        | spade_hir::TypeExpression::TypeSpec(_)
+                        | spade_hir::TypeExpression::ConstGeneric(_) => {
+                            format!("${{{}}}", snippet_builder.next())
+                        }
+                    },
                 };
-                match (has_inst, has_depth) {
-                    (false, false) => ("".to_string(), format!("inst({depth}) ")),
-                    (true, false) => ("".to_string(), format!("({depth}) ")),
+                match (has_inst, has_latency) {
+                    (false, false) => ("".to_string(), format!("inst({latency}) ")),
+                    (true, false) => ("".to_string(), format!("({latency}) ")),
                     (true, true) => ("".to_string(), String::new()),
 
                     // NOTE: This should not occur in practice, we'll just return something that sort of works
@@ -488,7 +491,7 @@ fn type_field_completions(
     type_state: &TypeState,
     symtab: &SymbolTable,
     has_inst: bool,
-    has_depth: bool,
+    has_latency: bool,
 ) -> Option<CompletionResponse> {
     let methods = methods_for_type(trait_impls, ty, type_state)
         .into_iter()
@@ -499,7 +502,7 @@ fn type_field_completions(
             let (inst_label, inst_snippet) =
                 actual_fn
                     .unit_kind
-                    .label_snippet(has_inst, has_depth, &mut snippet_builder);
+                    .label_snippet(has_inst, has_latency, &mut snippet_builder);
             let (arg_label, arg_snippet) =
                 actual_fn
                     .inputs

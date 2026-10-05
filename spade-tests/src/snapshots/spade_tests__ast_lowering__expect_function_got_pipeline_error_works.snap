@@ -7,17 +7,17 @@ entity test(clk: clock) -> bool {
     x(clk)
 }
 
-error: Expected `inst` and pipeline depth for pipeline instantiation
+error: Expected `inst` and pipeline depth for fixed-depth pipeline instantiation
   ┌─ testinput:4:5
   │
 1 │ pipeline(0) x(clk: clock) -> bool {true}
-  │ ----------- x is defined as a pipeline here
+  │ ----------- `x` is defined as a pipeline here
   ·
 4 │     x(clk)
   │     ^
   │     │
   │     Expected pipeline instantiation
-  │     Because x is a pipeline
+  │     Because `x` is a pipeline
   │
   = Consider instantiating the pipeline with a depth
   │

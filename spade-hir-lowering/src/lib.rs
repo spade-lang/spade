@@ -59,6 +59,7 @@ use spade_diagnostics::diagnostic::SuggestionParts;
 use spade_diagnostics::{Diagnostic, diag_assert, diag_bail};
 use spade_hir::Generic;
 use spade_hir::Input;
+use spade_hir::PipelineLatency;
 use spade_hir::UnitHead;
 use spade_hir::expression::Safety;
 use spade_hir::pretty_print::PrettyPrint;
@@ -2178,25 +2179,14 @@ impl ExprLocal for Loc<Expression> {
 
                 match (&head.unit_kind.inner, kind) {
                     (UnitKind::Function(_), CallKind::Function)
-                    | (UnitKind::Entity, CallKind::Entity(_)) => {
-                        result.append(self.handle_call(
-                            callee,
-                            &args,
-                            &head,
-                            verilog_attr_groups,
-                            ctx,
-                        )?);
-                    }
-                    (
-                        UnitKind::Pipeline {
-                            depth: _,
-                            depth_typeexpr_id: _,
-                        },
-                        CallKind::Pipeline {
-                            inst_loc: _,
-                            depth: _,
-                            depth_typeexpr_id: _,
-                        },
+                    | (UnitKind::Entity, CallKind::Entity(_))
+                    | (
+                        UnitKind::Pipeline(PipelineLatency::Dynamic { .. }),
+                        CallKind::Dynamic { .. },
+                    )
+                    | (
+                        UnitKind::Pipeline(PipelineLatency::Fixed { .. }),
+                        CallKind::FixedPipeline { .. },
                     ) => {
                         result.append(self.handle_call(
                             callee,
@@ -2208,18 +2198,20 @@ impl ExprLocal for Loc<Expression> {
                     }
                     (
                         UnitKind::Function(_),
-                        CallKind::Entity(loc) | CallKind::Pipeline { inst_loc: loc, .. },
+                        CallKind::Entity(loc)
+                        | CallKind::Dynamic { inst_loc: loc, .. }
+                        | CallKind::FixedPipeline { inst_loc: loc, .. },
                     ) => {
                         return Err(
                             Diagnostic::error(loc, "Unexpected `inst` for function call")
                                 .primary_label("Unexpected `inst`")
                                 .secondary_label(
                                     callee,
-                                    format!("Because {} is a function", head.name),
+                                    format!("Because `{}` is a function", head.name),
                                 )
                                 .secondary_label(
                                     &head.unit_kind,
-                                    format!("{} is defined as a function here", head.name),
+                                    format!("`{}` is defined as a function here", head.name),
                                 )
                                 .span_suggest_remove("Consider removing the `inst`", loc),
                         );
@@ -2230,10 +2222,10 @@ impl ExprLocal for Loc<Expression> {
                             "Expected `inst` to instantiate entity",
                         )
                         .primary_label("Expected `inst`")
-                        .secondary_label(callee, format!("Because {} is an entity", head.name))
+                        .secondary_label(callee, format!("Because `{}` is an entity", head.name))
                         .secondary_label(
                             &head.unit_kind,
-                            format!("{} is defined as an entity here", head.name),
+                            format!("`{}` is defined as an entity here", head.name),
                         )
                         .span_suggest_insert_before(
                             "Consider adding `inst`",
@@ -2241,16 +2233,33 @@ impl ExprLocal for Loc<Expression> {
                             "inst ",
                         ));
                     }
-                    (UnitKind::Entity, CallKind::Pipeline { inst_loc, .. }) => {
+                    (UnitKind::Entity, CallKind::Dynamic { inst_loc, .. }) => {
+                        return Err(Diagnostic::error(
+                            inst_loc,
+                            "Unexpected dynamic instantiation for entity",
+                        )
+                        .primary_label("Expected plain `inst`")
+                        .secondary_label(callee, format!("Because `{}` is an entity", head.name))
+                        .secondary_label(
+                            &head.unit_kind,
+                            format!("`{}` is defined as an entity here", head.name),
+                        )
+                        .span_suggest_replace(
+                            "Consider removing the dynamic instantiation",
+                            inst_loc,
+                            "inst",
+                        ));
+                    }
+                    (UnitKind::Entity, CallKind::FixedPipeline { inst_loc, .. }) => {
                         return Err(Diagnostic::error(
                             inst_loc,
                             "Unexpected pipeline depth for entity",
                         )
                         .primary_label("Expected plain `inst`")
-                        .secondary_label(callee, format!("Because {} is an entity", head.name))
+                        .secondary_label(callee, format!("Because `{}` is an entity", head.name))
                         .secondary_label(
                             &head.unit_kind,
-                            format!("{} is defined as an entity here", head.name),
+                            format!("`{}` is defined as an entity here", head.name),
                         )
                         .span_suggest_replace(
                             "Consider removing the pipeline depth",
@@ -2258,16 +2267,33 @@ impl ExprLocal for Loc<Expression> {
                             "inst",
                         ));
                     }
-                    (UnitKind::Pipeline { .. }, CallKind::Function) => {
+                    (UnitKind::Pipeline(PipelineLatency::Dynamic { .. }), CallKind::Function) => {
                         return Err(Diagnostic::error(
                             callee,
-                            "Expected `inst` and pipeline depth for pipeline instantiation",
+                            "Expected `inst(dyn)` for dynamic pipeline instantiation",
                         )
                         .primary_label("Expected pipeline instantiation")
-                        .secondary_label(callee, format!("Because {} is a pipeline", head.name))
+                        .secondary_label(callee, format!("Because `{}` is a pipeline", head.name))
                         .secondary_label(
                             &head.unit_kind,
-                            format!("{} is defined as a pipeline here", head.name),
+                            format!("`{}` is defined as a pipeline here", head.name),
+                        )
+                        .span_suggest_insert_before(
+                            "Consider instantiating the pipeline",
+                            callee,
+                            "inst(dyn) ",
+                        ));
+                    }
+                    (UnitKind::Pipeline(PipelineLatency::Fixed { .. }), CallKind::Function) => {
+                        return Err(Diagnostic::error(
+                            callee,
+                            "Expected `inst` and pipeline depth for fixed-depth pipeline instantiation",
+                        )
+                        .primary_label("Expected pipeline instantiation")
+                        .secondary_label(callee, format!("Because `{}` is a pipeline", head.name))
+                        .secondary_label(
+                            &head.unit_kind,
+                            format!("`{}` is defined as a pipeline here", head.name),
                         )
                         .span_suggest_insert_before(
                             "Consider instantiating the pipeline with a depth",
@@ -2275,19 +2301,91 @@ impl ExprLocal for Loc<Expression> {
                             "inst(/*depth*/) ",
                         ));
                     }
-                    (UnitKind::Pipeline { .. }, CallKind::Entity(loc)) => {
-                        return Err(Diagnostic::error(loc, "Expected pipeline depth")
-                            .primary_label("Expected pipeline depth")
-                            .secondary_label(callee, format!("Because {} is a pipeline", head.name))
+                    (
+                        UnitKind::Pipeline(PipelineLatency::Dynamic { .. }),
+                        CallKind::Entity(loc),
+                    ) => {
+                        return Err(Diagnostic::error(loc, "Expected `(dyn)`")
+                            .primary_label("Expected `(dyn)`")
+                            .secondary_label(
+                                callee,
+                                format!("Because `{}` is a pipeline", head.name),
+                            )
                             .secondary_label(
                                 &head.unit_kind,
-                                format!("{} is defined as a pipeline here", head.name),
+                                format!("`{}` is defined as a pipeline here", head.name),
                             )
                             .span_suggest_insert_after(
-                                "Consider specifying the pipeline depth",
+                                "Consider specifying `inst(dyn)`",
                                 loc,
-                                "(/*depth*/)",
+                                "(dyn)",
                             ));
+                    }
+                    (UnitKind::Pipeline(PipelineLatency::Fixed { .. }), CallKind::Entity(loc)) => {
+                        return Err(Diagnostic::error(loc, "Missing pipeline depth")
+                            .primary_label("Expected pipeline depth after `inst`")
+                            .secondary_label(
+                                callee,
+                                format!("Because `{}` is a pipeline", head.name),
+                            )
+                            .secondary_label(
+                                &head.unit_kind,
+                                format!("`{}` is defined as a pipeline here", head.name),
+                            )
+                            .span_suggest_insert_after(
+                                "Consider specifying the pipeline depth after `inst`",
+                                loc,
+                                "(/* depth */)",
+                            ));
+                    }
+                    (
+                        UnitKind::Pipeline(PipelineLatency::Dynamic { .. }),
+                        CallKind::FixedPipeline { inst_loc: loc, .. },
+                    ) => {
+                        return Err(Diagnostic::error(
+                            loc,
+                            "Fixed latency in dynamic pipeline instantiation",
+                        )
+                        .primary_label("Expected `inst(dyn)`")
+                        .secondary_label(
+                            callee,
+                            format!("Because `{}` is a dynamic pipeline", head.name),
+                        )
+                        .secondary_label(
+                            &head.unit_kind,
+                            format!("`{}` is defined as a dynamic pipeline here", head.name),
+                        )
+                        .span_suggest_replace(
+                            "Consider specifying `inst(dyn)`",
+                            loc,
+                            "inst(dyn)",
+                        ));
+                    }
+                    (
+                        UnitKind::Pipeline(PipelineLatency::Fixed { .. }),
+                        CallKind::Dynamic { inst_loc: loc, .. },
+                    ) => {
+                        return Err(Diagnostic::error(
+                            loc,
+                            "Dynamic latency in fixed-latency pipeline instantiation",
+                        )
+                        .primary_label("Expected `inst(/* depth */)`")
+                        .secondary_label(
+                            callee,
+                            format!("Because `{}` is a fixed-latency pipeline", head.name),
+                        )
+                        .secondary_label(
+                            &head.unit_kind,
+                            format!(
+                                "`{}` is defined as a fixed-latency pipeline here",
+                                head.name
+                            ),
+                        )
+                        .span_suggest_replace(
+                            "Consider specifying the pipeline depth inside `inst`",
+                            loc,
+                            "inst(/* depth */)",
+                        ));
                     }
                 }
             }
@@ -3962,11 +4060,7 @@ pub fn generate_unit<'a>(
         trait_impls,
     };
 
-    if let UnitKind::Pipeline {
-        depth: _,
-        depth_typeexpr_id: _,
-    } = unit.head.unit_kind.inner
-    {
+    if let UnitKind::Pipeline(_) = unit.head.unit_kind.inner {
         lower_pipeline(
             &unit.inputs,
             &unit.body,

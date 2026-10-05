@@ -11,13 +11,13 @@ error: Expected `inst` to instantiate entity
   ┌─ testinput:4:5
   │
 1 │ entity x() -> bool {true}
-  │ ------ x is defined as an entity here
+  │ ------ `x` is defined as an entity here
   ·
 4 │     x()
   │     ^
   │     │
   │     Expected `inst`
-  │     Because x is an entity
+  │     Because `x` is an entity
   │
   = Consider adding `inst`
   │

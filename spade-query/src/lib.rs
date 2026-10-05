@@ -270,7 +270,7 @@ impl<'a> QueryCache {
                 IncompleteExpression::IncompleteDot {
                     base,
                     has_inst: _,
-                    has_depth: _,
+                    has_latency: _,
                 } => self.visit_expression(base),
             },
         }

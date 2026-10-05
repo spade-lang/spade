@@ -1,0 +1,27 @@
+---
+source: spade-tests/src/hir_lowering.rs
+---
+pipeline(1) pipe(clk: clock) {
+reg;
+}
+
+entity main(clk: clock) {
+    inst(dyn) pipe(clk);
+}
+
+
+error: Dynamic latency in fixed-latency pipeline instantiation
+  ┌─ testinput:6:5
+  │
+1 │ pipeline(1) pipe(clk: clock) {
+  │ ----------- `pipe` is defined as a fixed-latency pipeline here
+  ·
+6 │     inst(dyn) pipe(clk);
+  │     ^^^^^^^^^ ---- Because `pipe` is a fixed-latency pipeline
+  │     │          
+  │     Expected `inst(/* depth */)`
+  │
+  = Consider specifying the pipeline depth inside `inst`
+  │
+6 │     inst(/* depth */) pipe(clk);
+  │     ~~~~~~~~~~~~~~~~~

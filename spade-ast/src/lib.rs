@@ -352,7 +352,7 @@ pub enum PipelineStageReference {
 pub enum CallKind {
     Function,
     Entity(Loc<()>),
-    Pipeline(Loc<()>, Loc<TypeExpression>),
+    Pipeline(Loc<()>, PipelineLatency),
 }
 
 #[derive(PartialEq, Debug, Clone)]
@@ -367,7 +367,7 @@ pub enum IncompleteExpression {
     IncompleteDot {
         base: Box<Loc<Expression>>,
         has_inst: bool,
-        has_depth: bool,
+        has_latency: bool,
     },
 }
 
@@ -815,10 +815,16 @@ impl ParameterList {
 }
 
 #[derive(PartialEq, Debug, Clone)]
+pub enum PipelineLatency {
+    Dynamic(Loc<()>),
+    Fixed(Loc<TypeExpression>),
+}
+
+#[derive(PartialEq, Debug, Clone)]
 pub enum UnitKind {
     Function,
     Entity,
-    Pipeline(Loc<TypeExpression>),
+    Pipeline(PipelineLatency),
 }
 
 impl UnitKind {

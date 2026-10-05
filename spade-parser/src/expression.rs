@@ -548,11 +548,11 @@ impl<'a> Parser<'a> {
                 let inst = self.peek_and_eat(&TokenKind::Instance)?;
 
                 // Check if this is a pipeline or not
-                let pipeline_depth = if inst.is_some() {
+                let pipeline_latency = if inst.is_some() {
                     if self.peek_kind(&TokenKind::OpenParen)? {
                         Some(self.surrounded(
                             &TokenKind::OpenParen,
-                            |s| s.type_expression(),
+                            Self::pipeline_latency,
                             &TokenKind::CloseParen,
                         )?)
                     } else {
@@ -571,7 +571,7 @@ impl<'a> Parser<'a> {
                             .secondary_label(dot, "To complete this `.`"),
                         IncompleteExpression::IncompleteDot {
                             has_inst: inst.is_some(),
-                            has_depth: pipeline_depth.is_some(),
+                            has_latency: pipeline_latency.is_some(),
                             base: Box::new(expr.clone()),
                         },
                     )
@@ -592,7 +592,7 @@ impl<'a> Parser<'a> {
                         target: Box::new(expr.clone()),
                         name: field,
                         args: args.clone(),
-                        kind: pipeline_depth
+                        kind: pipeline_latency
                             .map(|(depth, _)| {
                                 CallKind::Pipeline(
                                     ().at(self.file_id(), &inst.clone().unwrap()),

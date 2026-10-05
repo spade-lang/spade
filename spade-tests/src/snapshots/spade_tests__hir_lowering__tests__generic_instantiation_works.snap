@@ -2,8 +2,8 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \identity[908] ((x, x_n174, bool)) -> bool {
-} => x_n174
-entity \x ((x, x_n175, bool)) -> bool {
-	let e4: bool = Instance(\identity[908] )(x_n175)
+entity \identity[912] ((x, x_n178, bool)) -> bool {
+} => x_n178
+entity \x ((x, x_n179, bool)) -> bool {
+	let e4: bool = Instance(\identity[912] )(x_n179)
 } => e4

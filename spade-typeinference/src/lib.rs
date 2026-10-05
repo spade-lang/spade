@@ -43,7 +43,7 @@ use spade_hir::param_util::{Argument, match_args_with_params};
 use spade_hir::symbol_table::{LangItem, Patternable, PatternableKind, SymbolTable, TypeSymbol};
 use spade_hir::{
     self as hir, ConstGenericWithId, Generic, ImplTarget, Input, Memory, PatternKind,
-    TypeDeclaration,
+    PipelineLatency, TypeDeclaration,
 };
 use spade_hir::{
     ArgumentList, Block, ExprKind, Expression, ItemList, Pattern, PatternArgument, Register,
@@ -125,8 +125,10 @@ pub enum GenericListToken {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct PipelineState {
     current_stage_depth: TypeVarID,
+    is_fixed: bool,
     total_depth: Loc<TypeVarID>,
     pipeline_loc: Loc<()>,
+    latency_loc: Loc<()>,
 }
 
 /// State of the type inference algorithm
@@ -743,17 +745,12 @@ impl TypeState {
             self.add_equation(TypedExpression::Name(name.inner.clone()), tvar)
         }
 
-        if let UnitKind::Pipeline {
-            depth,
-            depth_typeexpr_id,
-        } = &entity.head.unit_kind.inner
-        {
+        if let UnitKind::Pipeline(latency) = &entity.head.unit_kind.inner {
             self.setup_pipeline_state(
                 &entity.head.unit_kind,
                 &entity.body,
                 &generic_list,
-                depth,
-                depth_typeexpr_id,
+                latency,
                 ctx,
             )?;
 
@@ -836,11 +833,13 @@ impl TypeState {
 
         if let Some(PipelineState {
             current_stage_depth,
-            pipeline_loc,
+            is_fixed: _,
             total_depth,
+            pipeline_loc,
+            latency_loc: _,
         }) = self.owned.pipeline_state.clone()
         {
-            self.unify(&total_depth.inner, &current_stage_depth, ctx)
+            self.unify(&total_depth, &current_stage_depth, ctx)
                 .into_diagnostic_no_expected_source(
                     pipeline_loc,
                     |diag, tm| {
@@ -1136,23 +1135,70 @@ impl TypeState {
         unit_kind: &Loc<UnitKind>,
         body_loc: &Loc<Expression>,
         generic_list: &GenericListToken,
-        depth: &Loc<TypeExpression>,
-        depth_typeexpr_id: &ExprID,
+        latency: &PipelineLatency,
         ctx: &Context,
     ) -> Result<()> {
-        let depth_var = self.hir_type_expr_to_var(depth, generic_list, ctx)?;
-        self.add_equation(TypedExpression::Id(*depth_typeexpr_id), depth_var);
+        let ExprKind::Block(body_block) = &body_loc.kind else {
+            return Err(Diagnostic::bug(body_loc, "Non-block unit body"));
+        };
+
+        let (is_fixed, depth, loc) = match latency {
+            PipelineLatency::Dynamic(loc) => {
+                // Count fixed stages separately to avoid creating unnecessary type vars and
+                // constraint expressions for each one (a single one is created at the end instead)
+                let mut fixed_count = 0usize;
+                let mut dynamic_count = ce_int(BigInt::ZERO);
+
+                for stmt in &body_block.statements {
+                    let Statement::PipelineRegMarker(extra) = &stmt.inner else {
+                        continue;
+                    };
+
+                    // Regular `reg` statements add one stage to the total count
+                    let Some(PipelineRegMarkerExtra::Count { count, .. }) = extra else {
+                        fixed_count += 1;
+                        continue;
+                    };
+
+                    // `reg*N` statements add a variable amount of stages
+                    let var = self.hir_type_expr_to_var(count, generic_list, ctx)?;
+                    dynamic_count = dynamic_count + ce_var(&var);
+                }
+
+                let stage_count = ce_int(fixed_count.to_bigint()) + dynamic_count;
+
+                let var = self.new_generic_tlint(*loc);
+                self.add_constraint(
+                    var,
+                    stage_count,
+                    *loc,
+                    &var,
+                    ConstraintSource::PipelineAvailDepth,
+                );
+
+                (false, var, *loc)
+            }
+            PipelineLatency::Fixed { depth, tid } => {
+                let var = self.hir_type_expr_to_var(depth, generic_list, ctx)?;
+                self.add_equation(TypedExpression::Id(*tid), var);
+                self.add_requirement(Requirement::PositivePipelineDepth {
+                    depth: var.at_loc(depth),
+                });
+
+                (true, var, depth.loc())
+            }
+        };
+
         self.owned.pipeline_state = Some(PipelineState {
             current_stage_depth: self.add_type_var(TypeVar::Known(
                 unit_kind.loc(),
                 KnownType::Integer(BigInt::zero()),
                 vec![],
             )),
+            is_fixed,
+            total_depth: depth.at_loc(&loc),
             pipeline_loc: body_loc.loc(),
-            total_depth: depth_var.at_loc(depth),
-        });
-        self.add_requirement(Requirement::PositivePipelineDepth {
-            depth: depth_var.at_loc(depth),
+            latency_loc: loc,
         });
         Ok(())
     }
@@ -1286,7 +1332,7 @@ impl TypeState {
                 IncompleteExpression::IncompleteDot {
                     base,
                     has_inst: _,
-                    has_depth: _,
+                    has_latency: _,
                 },
             ) => {
                 self.visit_expression(base, ctx, generic_list);
@@ -1501,14 +1547,14 @@ impl TypeState {
 
         match (&head.unit_kind.inner, call_kind) {
             (
-                UnitKind::Pipeline {
+                UnitKind::Pipeline(PipelineLatency::Fixed {
                     depth: udepth,
-                    depth_typeexpr_id: _,
-                },
-                CallKind::Pipeline {
+                    tid: _,
+                }),
+                CallKind::FixedPipeline {
                     inst_loc: _,
                     depth: cdepth,
-                    depth_typeexpr_id: cdepth_typeexpr_id,
+                    tid: cdepth_typeexpr_id,
                 },
             ) => {
                 let definition_depth =
@@ -2610,7 +2656,7 @@ impl TypeState {
                         count_typeexpr_id: _,
                     }) => {}
                     None => {}
-                }
+                };
 
                 let current_stage_depth = self
                     .owned
@@ -2653,7 +2699,7 @@ impl TypeState {
                     &new_depth,
                     ConstraintSource::PipelineRegCount {
                         reg: stmt.loc(),
-                        total: self.get_pipeline_state(stmt)?.total_depth.loc(),
+                        total: self.get_pipeline_state(stmt)?.latency_loc,
                     },
                 );
 

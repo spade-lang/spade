@@ -274,7 +274,7 @@ impl PrettyDebug for ExprKind {
             }
             crate::ExprKind::Incomplete(_, inner) => {
                 match inner {
-                    IncompleteExpression::IncompleteDot { base, has_inst: _, has_depth: _ } => format!("{}.(incomplete)", base.pretty_debug())
+                    IncompleteExpression::IncompleteDot { base, has_inst: _, has_latency: _ } => format!("{}.(incomplete)", base.pretty_debug())
                 }
             }
             crate::ExprKind::RangeIndex { target, start, end } => {

@@ -1,4 +1,5 @@
 use rustc_hash::FxHashSet as HashSet;
+use spade_ast::PipelineLatency;
 use spade_ast::WireMarker;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -285,13 +286,21 @@ pub fn visit_lambda(e: &ast::Expression, ctx: &mut Context) -> Result<hir::ExprK
                     path: match &unit_kind.inner {
                         UnitKind::Function => Path::from_strs(&["Fn"]).at_loc(unit_kind),
                         UnitKind::Entity => Path::from_strs(&["Entity"]).at_loc(unit_kind),
-                        UnitKind::Pipeline(_) => Path::from_strs(&["Pipeline"]).at_loc(unit_kind),
+                        UnitKind::Pipeline(PipelineLatency::Dynamic(_)) => {
+                            Path::from_strs(&["Dyn"]).at_loc(unit_kind)
+                        }
+                        UnitKind::Pipeline(PipelineLatency::Fixed(_)) => {
+                            Path::from_strs(&["Pipeline"]).at_loc(unit_kind)
+                        }
                     },
                     type_params: Some(
                         match &unit_kind.inner {
                             UnitKind::Function => vec![],
                             UnitKind::Entity => vec![],
-                            UnitKind::Pipeline(depth) => vec![depth.clone()],
+                            UnitKind::Pipeline(PipelineLatency::Dynamic(_)) => vec![],
+                            UnitKind::Pipeline(PipelineLatency::Fixed(depth)) => {
+                                vec![depth.clone()]
+                            }
                         }
                         .into_iter()
                         .chain([
@@ -380,7 +389,8 @@ pub fn visit_lambda(e: &ast::Expression, ctx: &mut Context) -> Result<hir::ExprK
                     statements: match &unit_kind.inner {
                         UnitKind::Function => vec![],
                         UnitKind::Entity => vec![],
-                        UnitKind::Pipeline(depth) => {
+                        UnitKind::Pipeline(PipelineLatency::Dynamic(_)) => vec![],
+                        UnitKind::Pipeline(PipelineLatency::Fixed(depth)) => {
                             vec![ast::Statement::PipelineRegMarker(Some(depth.clone()), None)
                                 .at_loc(body)]
                         }

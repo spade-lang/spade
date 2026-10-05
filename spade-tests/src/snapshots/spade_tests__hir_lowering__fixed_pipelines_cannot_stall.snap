@@ -1,0 +1,27 @@
+---
+source: spade-tests/src/hir_lowering.rs
+---
+pipeline(3) pipe(clk: clock) {
+reg;
+reg[false];
+reg;
+}
+
+entity main(clk: clock) {
+    inst(3) pipe(clk);
+}
+
+
+error: Stall condition not allowed inside fixed-latency pipeline
+  ┌─ testinput:3:5
+  │
+1 │ pipeline(3) pipe(clk: clock) {
+  │          - Latency is set here
+2 │ reg;
+3 │ reg[false];
+  │     ^^^^^ Stall condition found here
+  │
+  = Consider making the pipeline dynamic instead
+  │
+1 │ pipeline(dyn) pipe(clk: clock) {
+  │          ~~~

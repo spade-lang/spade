@@ -14,10 +14,10 @@ error: Unexpected `inst` for function call
   ┌─ testinput:6:5
   │
 2 │     A
-  │     - A is defined as a function here
+  │     - `A` is defined as a function here
   ·
 6 │     inst X::A()
-  │     ^^^^ ---- Because A is a function
+  │     ^^^^ ---- Because `A` is a function
   │     │     
   │     Unexpected `inst`
   │

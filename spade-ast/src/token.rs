@@ -136,6 +136,8 @@ pub enum TokenKind {
     Assert,
     #[token("mut")]
     Mut,
+    #[token("dyn")]
+    Dyn,
     #[token("inv")]
     Inv,
     #[token("pub")]
@@ -337,6 +339,7 @@ impl TokenKind {
             TokenKind::Set => "set",
             TokenKind::Mut => "mut",
             TokenKind::Inv => "inv",
+            TokenKind::Dyn => "dyn",
             TokenKind::Pub => "pub",
             TokenKind::Where => "where",
 

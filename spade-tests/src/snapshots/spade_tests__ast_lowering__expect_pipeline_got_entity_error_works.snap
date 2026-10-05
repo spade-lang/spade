@@ -11,10 +11,10 @@ error: Unexpected pipeline depth for entity
   ┌─ testinput:4:5
   │
 1 │ entity x(clk: clock) -> bool {true}
-  │ ------ x is defined as an entity here
+  │ ------ `x` is defined as an entity here
   ·
 4 │     inst(0) x(clk)
-  │     ^^^^^^^ - Because x is an entity
+  │     ^^^^^^^ - Because `x` is an entity
   │     │        
   │     Expected plain `inst`
   │

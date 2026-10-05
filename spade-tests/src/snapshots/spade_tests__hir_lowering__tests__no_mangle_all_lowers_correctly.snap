@@ -8,16 +8,16 @@ expression: build_items(code)
             kind: Unescaped(
                 "x",
             ),
-            source: x#72,
+            source: x#74,
         },
         inputs: [
             MirInput {
                 name: "a",
                 val_name: Named(
-                    172,
+                    176,
                     "a",
                     Name(
-                        a#172,
+                        a#176,
                     ),
                 ),
                 ty: Int(
@@ -30,10 +30,10 @@ expression: build_items(code)
             MirInput {
                 name: "b",
                 val_name: Named(
-                    173,
+                    177,
                     "b",
                     Name(
-                        b#173,
+                        b#177,
                     ),
                 ),
                 ty: Backward(
@@ -48,10 +48,10 @@ expression: build_items(code)
             MirInput {
                 name: "c",
                 val_name: Named(
-                    174,
+                    178,
                     "c",
                     Name(
-                        c#174,
+                        c#178,
                     ),
                 ),
                 ty: Bool,
@@ -62,10 +62,10 @@ expression: build_items(code)
             MirInput {
                 name: "d",
                 val_name: Named(
-                    175,
+                    179,
                     "d",
                     Name(
-                        d#175,
+                        d#179,
                     ),
                 ),
                 ty: Bool,
@@ -76,10 +76,10 @@ expression: build_items(code)
             MirInput {
                 name: "e",
                 val_name: Named(
-                    176,
+                    180,
                     "e",
                     Name(
-                        e#176,
+                        e#180,
                     ),
                 ),
                 ty: Array {
@@ -116,10 +116,10 @@ expression: build_items(code)
             ),
             Set {
                 target: Named(
-                    173,
+                    177,
                     "b",
                     Name(
-                        b#173,
+                        b#177,
                     ),
                 ),
                 value: Expr(

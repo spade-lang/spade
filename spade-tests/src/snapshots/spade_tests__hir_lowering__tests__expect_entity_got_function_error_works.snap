@@ -11,10 +11,10 @@ error: Unexpected `inst` for function call
   ┌─ testinput:4:5
   │
 1 │ fn x() -> bool {true}
-  │ -- x is defined as a function here
+  │ -- `x` is defined as a function here
   ·
 4 │     inst x()
-  │     ^^^^ - Because x is a function
+  │     ^^^^ - Because `x` is a function
   │     │     
   │     Unexpected `inst`
   │

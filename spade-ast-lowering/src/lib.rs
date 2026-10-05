@@ -844,11 +844,18 @@ pub fn visit_unit_kind(kind: &ast::UnitKind, ctx: &mut Context) -> Result<hir::U
     let inner = match kind {
         ast::UnitKind::Function => hir::UnitKind::Function(hir::FunctionKind::Fn),
         ast::UnitKind::Entity => hir::UnitKind::Entity,
-        ast::UnitKind::Pipeline(depth) => hir::UnitKind::Pipeline {
-            depth: depth
-                .try_map_ref(|t| visit_type_expression(t, &TypeSpecKind::PipelineHeadDepth, ctx))?,
-            depth_typeexpr_id: ctx.idtracker.next(),
-        },
+        ast::UnitKind::Pipeline(latency) => {
+            let latency = match latency {
+                ast::PipelineLatency::Dynamic(loc) => hir::PipelineLatency::Dynamic(*loc),
+                ast::PipelineLatency::Fixed(depth) => hir::PipelineLatency::Fixed {
+                    depth: visit_type_expression(depth, &TypeSpecKind::PipelineHeadDepth, ctx)?
+                        .at_loc(depth),
+                    tid: ctx.idtracker.next(),
+                },
+            };
+
+            hir::UnitKind::Pipeline(latency)
+        }
     };
     Ok(inner)
 }
@@ -2227,15 +2234,23 @@ pub fn visit_call_kind(
     Ok(match kind {
         ast::CallKind::Function => hir::expression::CallKind::Function,
         ast::CallKind::Entity(loc) => hir::expression::CallKind::Entity(*loc),
-        ast::CallKind::Pipeline(loc, depth) => {
-            let depth = depth
-                .try_map_ref(|e| visit_type_expression(e, &TypeSpecKind::PipelineInstDepth, ctx))?;
-            hir::expression::CallKind::Pipeline {
-                inst_loc: *loc,
-                depth,
-                depth_typeexpr_id: ctx.idtracker.next(),
+        ast::CallKind::Pipeline(inst_loc, latency) => match latency {
+            ast::PipelineLatency::Dynamic(dyn_loc) => hir::expression::CallKind::Dynamic {
+                inst_loc: *inst_loc,
+                dyn_loc: *dyn_loc,
+            },
+            ast::PipelineLatency::Fixed(depth) => {
+                let depth = depth.try_map_ref(|e| {
+                    visit_type_expression(e, &TypeSpecKind::PipelineInstDepth, ctx)
+                })?;
+                let tid = ctx.idtracker.next();
+                hir::expression::CallKind::FixedPipeline {
+                    inst_loc: *inst_loc,
+                    depth,
+                    tid,
+                }
             }
-        }
+        },
     })
 }
 
@@ -2889,13 +2904,13 @@ fn visit_expression_result(e: &ast::Expression, ctx: &mut Context) -> Result<hir
             spade_ast::IncompleteExpression::IncompleteDot {
                 base,
                 has_inst,
-                has_depth,
+                has_latency,
             } => Ok(hir::ExprKind::Incomplete(
                 diag.clone(),
                 hir::expression::IncompleteExpression::IncompleteDot {
                     base: Box::new(visit_expression(&base.inner, ctx).at_loc(base)),
                     has_inst: *has_inst,
-                    has_depth: *has_depth,
+                    has_latency: *has_latency,
                 },
             )),
         },

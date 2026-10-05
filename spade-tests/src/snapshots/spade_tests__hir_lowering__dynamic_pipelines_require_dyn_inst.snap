@@ -1,0 +1,27 @@
+---
+source: spade-tests/src/hir_lowering.rs
+---
+pipeline(dyn) pipe(clk: clock) {
+reg;
+}
+
+entity main(clk: clock) {
+    inst(3) pipe(clk);
+}
+
+
+error: Fixed latency in dynamic pipeline instantiation
+  ┌─ testinput:6:5
+  │
+1 │ pipeline(dyn) pipe(clk: clock) {
+  │ ------------- `pipe` is defined as a dynamic pipeline here
+  ·
+6 │     inst(3) pipe(clk);
+  │     ^^^^^^^ ---- Because `pipe` is a dynamic pipeline
+  │     │        
+  │     Expected `inst(dyn)`
+  │
+  = Consider specifying `inst(dyn)`
+  │
+6 │     inst(dyn) pipe(clk);
+  │     ~~~~~~~~~

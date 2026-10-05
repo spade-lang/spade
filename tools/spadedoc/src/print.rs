@@ -215,9 +215,12 @@ impl Generator {
                 fwrite!(b, "entity ");
                 ItemKind::Entity
             }
-            spade_ast::UnitKind::Pipeline(len) => {
+            spade_ast::UnitKind::Pipeline(lat) => {
                 fwrite!(b, "pipeline(");
-                self.print_type_expr(b, len)?;
+                match lat {
+                    spade_ast::PipelineLatency::Dynamic(_) => fwrite!(b, "dyn"),
+                    spade_ast::PipelineLatency::Fixed(d) => self.print_type_expr(b, d)?,
+                }
                 fwrite!(b, ") ");
                 ItemKind::Pipeline
             }

@@ -1712,7 +1712,7 @@ fn negative_integers_on_bound_compiles() {
 }
 
 snapshot_error! {
-    dynamic_depth_pipeline_works,
+    generic_depth_pipeline_works,
     "
         pipeline(N) p<#int N>(clk: clock, x: bool) -> bool {
             reg*N;

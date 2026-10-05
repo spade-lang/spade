@@ -121,8 +121,28 @@ pub fn handle_statement(
         Statement::PipelineRegMarker(extra) => {
             let local_cond = match extra {
                 Some(spade_hir::PipelineRegMarkerExtra::Condition(cond)) => {
-                    statements.append(cond.lower(ctx)?);
-                    Some(cond.variable(ctx)?)
+                    let spade_hir::UnitKind::Pipeline(latency) = &ctx.unit_kind.inner else {
+                        return Err(Diagnostic::bug(
+                            statement,
+                            "Reg statement found inside non-pipeline unit",
+                        ));
+                    };
+                    if let spade_hir::PipelineLatency::Dynamic(_) = latency {
+                        statements.append(cond.lower(ctx)?);
+                        Some(cond.variable(ctx)?)
+                    } else {
+                        return Err(Diagnostic::error(
+                            cond,
+                            "Stall condition not allowed inside fixed-latency pipeline",
+                        )
+                        .primary_label("Stall condition found here")
+                        .secondary_label(latency.loc(), "Latency is set here")
+                        .span_suggest_replace(
+                            "Consider making the pipeline dynamic instead",
+                            latency.loc(),
+                            "dyn",
+                        ));
+                    }
                 }
                 Some(spade_hir::PipelineRegMarkerExtra::Count {
                     count,
@@ -730,13 +750,13 @@ impl PipelineAvailability for Expression {
                 // FIXME: Re-add this check to allow nested pipelines
                 let arg_availability = try_compute_availability(&args.expressions().to_vec(), ctx)?;
                 match &kind {
-                    CallKind::Pipeline {
+                    CallKind::FixedPipeline {
                         inst_loc,
                         depth,
-                        depth_typeexpr_id,
+                        tid,
                     } => {
                         match ctx.types.concrete_type_of(
-                            depth_typeexpr_id.at_loc(depth),
+                            tid.at_loc(depth),
                             ctx.symtab.symtab(),
                             &ctx.item_list.types,
                         ) {

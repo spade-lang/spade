@@ -16,10 +16,10 @@ error: Unexpected `inst` for function call
   ┌─ testinput:8:7
   │
 4 │     fn a(self) -> bool {true}
-  │     -- a is defined as a function here
+  │     -- `a` is defined as a function here
   ·
 8 │     x.inst a()
-  │       ^^^^ - Because a is a function
+  │       ^^^^ - Because `a` is a function
   │       │     
   │       Unexpected `inst`
   │

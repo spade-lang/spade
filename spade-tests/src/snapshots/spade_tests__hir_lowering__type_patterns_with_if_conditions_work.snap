@@ -2,7 +2,7 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \uwu ((e, e_n175, enum option [], option [])) -> bool {
+entity \uwu ((e, e_n179, enum option [], option [])) -> bool {
 	let e910: enum option [], option [] = Nop()
 	let e4: enum option [], option [] = Alias(e910)
 	seal e910: enum option [], option [] (variant 0)
@@ -15,8 +15,8 @@ entity \uwu ((e, e_n175, enum option [], option [])) -> bool {
 	let e913: bool = LogicalAnd(e912, e5)
 	const e8: bool = true
 	let e914: enum option [], option [] = Nop()
-	let __n176: enum option [], option [] = Alias(e914)
+	let __n180: enum option [], option [] = Alias(e914)
 	const e915: bool = true
 	const e10: bool = false
-	let e2: bool = Match(e_n175, e910, e913, e8, e914, e915, e10)
+	let e2: bool = Match(e_n179, e910, e913, e8, e914, e915, e10)
 } => e2

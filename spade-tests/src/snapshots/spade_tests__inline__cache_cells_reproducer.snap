@@ -5,16 +5,16 @@ expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | for
 entity \test () -> () {
 	const e939: uint<8> = 0
 	let e943: uint<8> = Nop()
-	let addr_n917: uint<8> = Alias(e943)
+	let addr_n921: uint<8> = Alias(e943)
 	const e944: bool = true
 	const e941: uint<8> = 0
-	let e968: bool = Eq(addr_n917, e941)
+	let e968: bool = Eq(addr_n921, e941)
 	let e952: bool = Alias(e968)
 	let e940: bool = Alias(e952)
 	let e938: bool = Match(e939, e943, e944, e940)
-	let self_has_value_n918: bool = Alias(e938)
+	let self_has_value_n922: bool = Alias(e938)
 	let e942: () = Nop()
 	let e936: () = Alias(e942)
-	let result_n915: () = Alias(e936)
-	let e22: () = Alias(result_n915)
+	let result_n919: () = Alias(e936)
+	let e22: () = Alias(result_n919)
 } => e22

@@ -929,13 +929,30 @@ pub enum FunctionKind {
 }
 
 #[derive(PartialEq, Debug, Clone, Serialize, Deserialize)]
+pub enum PipelineLatency {
+    Dynamic(Loc<()>),
+    Fixed {
+        depth: Loc<TypeExpression>,
+        /// An expression ID for which the type inferer will infer the depth of the instantiated
+        /// pipeline, i.e. inst(<this>)
+        tid: ExprID,
+    },
+}
+
+impl PipelineLatency {
+    pub fn loc(&self) -> Loc<()> {
+        match self {
+            PipelineLatency::Dynamic(dyn_loc) => *dyn_loc,
+            PipelineLatency::Fixed { depth, .. } => depth.loc(),
+        }
+    }
+}
+
+#[derive(PartialEq, Debug, Clone, Serialize, Deserialize)]
 pub enum UnitKind {
     Function(FunctionKind),
     Entity,
-    Pipeline {
-        depth: Loc<TypeExpression>,
-        depth_typeexpr_id: ExprID,
-    },
+    Pipeline(PipelineLatency),
 }
 
 impl UnitKind {

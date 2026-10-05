@@ -14,10 +14,10 @@ error: Unexpected `inst` for function call
   ┌─ testinput:6:5
   │
 1 │ struct X {
-  │        - X is defined as a function here
+  │        - `X` is defined as a function here
   ·
 6 │     inst X(true)
-  │     ^^^^ - Because X is a function
+  │     ^^^^ - Because `X` is a function
   │     │     
   │     Unexpected `inst`
   │

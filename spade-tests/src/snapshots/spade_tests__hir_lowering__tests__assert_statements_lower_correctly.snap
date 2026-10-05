@@ -2,9 +2,9 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \name ((x, x_n172, int<16>), (y, y_n173, int<16>)) -> int<16> {
-	let e909: bool = Eq(x_n172, y_n173)
+entity \name ((x, x_n176, int<16>), (y, y_n177, int<16>)) -> int<16> {
+	let e909: bool = Eq(x_n176, y_n177)
 	let e907: bool = Alias(e909)
 	let e2: bool = Alias(e907)
 	assert e2
-} => x_n172
+} => x_n176
