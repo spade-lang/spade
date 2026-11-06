@@ -624,34 +624,45 @@ impl<T0, T1, T2, T3, T4, T5, T6, T7, S0: Set<T0>, S1: Set<T1>, S2: Set<T2>, S3: 
 }
 
 mod intrinsics {
-    pub(super) extern fn eq<T>(lhs: T, rhs: T) -> bool;
-    pub(super) extern fn ne<T>(lhs: T, rhs: T) -> bool;
+    #[spadec_intrinsic]
+    pub(super) fn eq<T>(lhs: T, rhs: T) -> bool;
+    #[spadec_intrinsic]
+    pub(super) fn ne<T>(lhs: T, rhs: T) -> bool;
 
-    pub(super) extern fn bit_not<#uint N>(
+    #[spadec_intrinsic]
+    pub(super) fn bit_not<#uint N>(
         val: [bool; N],
     ) -> [bool; N];
 
-    pub(super) extern fn bit_and<#uint N>(
+    #[spadec_intrinsic]
+    pub(super) fn bit_and<#uint N>(
         lhs: [bool; N],
         rhs: [bool; N],
     ) -> [bool; N];
 
-    pub(super) extern fn bit_or<#uint N>(
+    #[spadec_intrinsic]
+    pub(super) fn bit_or<#uint N>(
         lhs: [bool; N],
         rhs: [bool; N],
     ) -> [bool; N];
 
-    pub(super) extern fn bit_xor<#uint N>(
+    #[spadec_intrinsic]
+    pub(super) fn bit_xor<#uint N>(
         lhs: [bool; N],
         rhs: [bool; N],
     ) -> [bool; N];
 
-    pub(super) extern fn lt<#uint N, T: Number<N>>(lhs: T, rhs: T) -> bool;
-    pub(super) extern fn le<#uint N, T: Number<N>>(lhs: T, rhs: T) -> bool;
-    pub(super) extern fn gt<#uint N, T: Number<N>>(lhs: T, rhs: T) -> bool;
-    pub(super) extern fn ge<#uint N, T: Number<N>>(lhs: T, rhs: T) -> bool;
+    #[spadec_intrinsic]
+    pub(super) fn lt<#uint N, T: Number<N>>(lhs: T, rhs: T) -> bool;
+    #[spadec_intrinsic]
+    pub(super) fn le<#uint N, T: Number<N>>(lhs: T, rhs: T) -> bool;
+    #[spadec_intrinsic]
+    pub(super) fn gt<#uint N, T: Number<N>>(lhs: T, rhs: T) -> bool;
+    #[spadec_intrinsic]
+    pub(super) fn ge<#uint N, T: Number<N>>(lhs: T, rhs: T) -> bool;
 
-    pub(super) extern fn connect<T>(lhs: inv T, rhs: T);
+    #[spadec_intrinsic]
+    pub(super) fn connect<T>(lhs: inv T, rhs: T);
 }
 
 mod compiler {

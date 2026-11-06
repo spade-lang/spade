@@ -11,7 +11,8 @@ use lib::cdc as cdc;
 /// to address. Otherwise no change takes effect
 /// NOTE: We when possible, we should make compute AddrWidth from NumElements
 #[deprecated = "Use a `memory` declaration instead"]
-pub extern entity clocked_memory<#uint NumElements, #uint WritePorts, #uint AddrWidth, D>(
+#[spadec_intrinsic]
+pub entity clocked_memory<#uint NumElements, #uint WritePorts, #uint AddrWidth, D>(
     clk: clock,
     writes: [(bool, uint<AddrWidth>, D); WritePorts],
 ) -> Memory<D, NumElements>;
@@ -20,14 +21,16 @@ pub extern entity clocked_memory<#uint NumElements, #uint WritePorts, #uint Addr
 /// Same as `clocked_memory` but initializes the memory with the values specified in `initial_values`.
 /// The initial values must be evaluatable at compile time, otherwise an error is thrown
 #[deprecated = "Use a `memory` declaration instead"]
-pub extern entity clocked_memory_init<#uint NumElements, #uint WritePorts, #uint AddrWidth, D>(
+#[spadec_intrinsic]
+pub entity clocked_memory_init<#uint NumElements, #uint WritePorts, #uint AddrWidth, D>(
     clk: clock,
     writes: [(bool, uint<AddrWidth>, D); WritePorts],
     initial_values: [D; NumElements]
 ) -> Memory<D, NumElements>;
 
 /// Get the value out of a memory
-pub extern entity read_memory<#uint AddrWidth, D, #uint NumElements> (
+#[spadec_intrinsic]
+pub entity read_memory<#uint AddrWidth, D, #uint NumElements> (
     mem: Memory<D, NumElements>,
     addr: uint<AddrWidth>
 ) -> D;

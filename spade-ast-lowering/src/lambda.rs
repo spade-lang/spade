@@ -374,6 +374,7 @@ pub fn visit_lambda(e: &ast::Expression, ctx: &mut Context) -> Result<hir::ExprK
                 type_params: None,
                 where_clauses: vec![],
             },
+            after_head_loc: ().nowhere(),
             body: Some(
                 ast::Expression::Block(Box::new(ast::Block {
                     statements: match &unit_kind.inner {

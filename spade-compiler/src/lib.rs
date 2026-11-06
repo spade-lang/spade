@@ -369,6 +369,7 @@ pub fn run_local_compilation_steps(
             }
             ExecutableItem::EnumInstance { .. } => None,
             ExecutableItem::StructInstance => None,
+            ExecutableItem::IntrinsicUnit(_, _) => None,
             ExecutableItem::ExternUnit(_, _) => None,
         })
         .collect::<BTreeMap<_, _>>();

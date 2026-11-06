@@ -1,7 +1,7 @@
 /// Emits a single cycle pulse the cycle a `bool` value changes from `false` to `true`.
 ///
 /// ```
-///          ____  ____  ____  ____  ____  ____  ____  ____    
+///          ____  ____  ____  ____  ____  ____  ____  ____
 /// clk    __|  |__|  |__|  |__|  |__|  |__|  |__|  |__|  |__
 ///                ___________________     _______
 /// value  ________|                 |_____|     |___________
@@ -16,7 +16,7 @@ pub entity rising_edge(clk: clock, value: bool) -> bool {
 /// Emits a single cycle pulse the cycle a `bool` value changes from `true` to `false`.
 ///
 /// ```
-///          ____  ____  ____  ____  ____  ____  ____  ____    
+///          ____  ____  ____  ____  ____  ____  ____  ____
 /// clk    __|  |__|  |__|  |__|  |__|  |__|  |__|  |__|  |__
 ///        _________                 _______     ____________
 /// value          |_________________|     |_____|
@@ -64,7 +64,8 @@ mod intrinsics {
     /// `Some(_)`, the port is driven and the output is `None`. When the value at the input is set
     /// to `None`, the port is left in a high-impedance state and the output is the incoming value
     /// `Some(_)`.
-    pub(super) extern fn read_write_inout<T>(
+    #[spadec_intrinsic]
+    pub(super) fn read_write_inout<T>(
         #[no_mangle] io: inout<T>,
     ) -> (Option<T>, inv Option<T>);
 
@@ -75,7 +76,8 @@ mod intrinsics {
     /// when the value at its input is set to `Some(_)`, the port is driven and its output is
     /// `None`. When the value at its input is set to `None`, the port is left in a high-impedance
     /// state and its output is the incoming value `Some(_)`.
-    pub(super) extern fn read_write_items_inout<T, #uint N>(
+    #[spadec_intrinsic]
+    pub(super) fn read_write_items_inout<T, #uint N>(
         #[no_mangle] io: inout<[T; N]>,
     ) -> [(Option<T>, inv Option<T>); N];
 }

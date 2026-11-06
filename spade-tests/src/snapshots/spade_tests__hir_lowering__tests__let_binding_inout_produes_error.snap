@@ -1,7 +1,7 @@
 ---
 source: spade-tests/src/hir_lowering.rs
 ---
-extern entity consumer(#[no_mangle] t: inout<bool>);
+unsafe extern entity consumer(#[no_mangle] t: inout<bool>);
 entity test(#[no_mangle] t: inout<bool>) {
     let t_ = t;
     inst consumer(t_)

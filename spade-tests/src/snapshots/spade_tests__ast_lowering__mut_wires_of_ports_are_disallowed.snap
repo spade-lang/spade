@@ -4,4 +4,4 @@ source: spade-tests/src/ast_lowering.rs
 struct A {}
 
 
-extern entity x(a: inv A) -> bool;
+unsafe extern entity x(a: inv A) -> bool;

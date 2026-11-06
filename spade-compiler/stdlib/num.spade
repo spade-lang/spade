@@ -34,7 +34,8 @@ pub fn abs<#uint N>(x: int<N>) -> uint<N> {
 // #[deprecated = "Use `int<N>.concat` or `uint<N>.concat` instead"]
 // This is special cased by the compiler. If Spade was able to express its actual type, it would be:
 // `concat<#uint N, #uint M, T: Number<N>>(x: T, T::Resized<M>) -> T::Resized<{N + M}>`.
-pub extern fn concat<N, M, K>(x: N, y: M) -> K;
+#[spadec_intrinsic]
+pub fn concat<N, M, K>(x: N, y: M) -> K;
 
 /// Reduces the size of an integer by truncating away the excess highest significant bits.
 ///
@@ -53,7 +54,8 @@ pub extern fn concat<N, M, K>(x: N, y: M) -> K;
 /// ```
 // This is special cased by the compiler. If Spade was able to express its actual type, it would be:
 // `trunc<#uint N, #uint M, T: Number<N>>(x: T) -> T::Resized<M>`.
-pub extern fn trunc<N, M>(x: N) -> M;
+#[spadec_intrinsic]
+pub fn trunc<N, M>(x: N) -> M;
 
 /// Increases the size of a signed integer by replicating its sign bit.
 ///
@@ -68,7 +70,8 @@ pub extern fn trunc<N, M>(x: N) -> M;
 /// assert sext(-1i8) == -1i20;
 /// assert sext(-127i8) == -127i22;
 /// ```
-pub extern fn sext<#uint N, #uint M>(x: int<N>) -> int<M>
+#[spadec_intrinsic]
+pub fn sext<#uint N, #uint M>(x: int<N>) -> int<M>
 where
     M >= N else "Sign-extend result must be wider than the input value";
 
@@ -83,7 +86,8 @@ where
 /// assert zext(9u8) == 9u12;
 /// assert zext(0u8) == 0u32;
 /// ```
-pub extern fn zext<#uint N, #uint M>(x: uint<N>) -> uint<M>
+#[spadec_intrinsic]
+pub fn zext<#uint N, #uint M>(x: uint<N>) -> uint<M>
 where
     M >= N else "Zero-extend result must be wider than the input value";
 

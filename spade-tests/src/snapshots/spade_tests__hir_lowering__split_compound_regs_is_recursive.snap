@@ -11,5 +11,5 @@ entity \test ((clk, clk_n172, bool), (x, x_n173, ((uint<8>, uint<8>), uint<8>)))
 	let e904: (uint<8>, uint<8>) = ConstructTuple(e906, e908)
 	let e909: uint<8> = IndexTuple(1)(x_n173)
 	reg(clk_n172) e910: uint<8> = e909
-	let s1_x_n883: ((uint<8>, uint<8>), uint<8>) = ConstructTuple(e904, e910)
-} => s1_x_n883
+	let s1_x_n906: ((uint<8>, uint<8>), uint<8>) = ConstructTuple(e904, e910)
+} => s1_x_n906

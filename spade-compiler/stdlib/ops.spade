@@ -99,7 +99,8 @@ pub fn gray_to_bin<#uint N>(gray: uint<N>) -> uint<N> {
 /// assert [false, false, false].reduce_and() == false;
 /// assert [false, true, true].reduce_and() == false;
 /// ```
-pub extern fn reduce_and<#uint N>(x: [bool; N]) -> bool;
+#[spadec_intrinsic]
+pub fn reduce_and<#uint N>(x: [bool; N]) -> bool;
 
 /// Reduces an array of `bool` into a single value by performing an OR operation on them.
 ///
@@ -112,7 +113,8 @@ pub extern fn reduce_and<#uint N>(x: [bool; N]) -> bool;
 /// assert [false, false, false].reduce_or() == false;
 /// assert [false, true, true].reduce_or() == true;
 /// ```
-pub extern fn reduce_or<#uint N>(x: [bool; N]) -> bool;
+#[spadec_intrinsic]
+pub fn reduce_or<#uint N>(x: [bool; N]) -> bool;
 
 /// Reduces an array of `bool` into a single value by performing a XOR operation on them.
 ///
@@ -125,7 +127,8 @@ pub extern fn reduce_or<#uint N>(x: [bool; N]) -> bool;
 /// assert [false, false, false].reduce_xor() == false ^^ false ^^ false;
 /// assert [false, true, true].reduce_xor() == false ^^ true ^^ true;
 /// ```
-pub extern fn reduce_xor<#uint N>(x: [bool; N]) -> bool;
+#[spadec_intrinsic]
+pub fn reduce_xor<#uint N>(x: [bool; N]) -> bool;
 
 /// Evaluates to `x / y` in Verilog.
 ///
@@ -141,7 +144,8 @@ pub extern fn reduce_xor<#uint N>(x: [bool; N]) -> bool;
 ///
 /// Requires T to be `Number`. This requirement is enforced by the compiler but not part of the type
 /// signature for now
-pub extern fn comb_div<T>(x: T, y: T) -> T;
+#[spadec_intrinsic]
+pub fn comb_div<T>(x: T, y: T) -> T;
 
 /// Evaluates to `x % y` in Verilog.
 ///
@@ -157,7 +161,8 @@ pub extern fn comb_div<T>(x: T, y: T) -> T;
 ///
 /// Requires T to be `Number`. This requirement is enforced by the compiler but not part of the type
 /// signature for now
-pub extern fn comb_mod<T>(x: T, y: T) -> T;
+#[spadec_intrinsic]
+pub fn comb_mod<T>(x: T, y: T) -> T;
 
 /// Interleaves the bits of two numbers.
 ///

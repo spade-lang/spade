@@ -8,7 +8,8 @@
 /// set back = true;
 /// assert *peek == true;
 /// ```
-pub extern fn inspect<T>(w: &inv T) -> &T;
+#[spadec_intrinsic]
+pub fn inspect<T>(w: &inv T) -> &T;
 
 /// Creates a pair of connected forward and backward wires.
 ///
@@ -19,7 +20,8 @@ pub extern fn inspect<T>(w: &inv T) -> &T;
 /// set back = 3u8;
 /// assert fwd == 3u8;
 /// ```
-pub extern fn port<T>() -> (T, inv T);
+#[spadec_intrinsic]
+pub fn port<T>() -> (T, inv T);
 
 impl<T> inv T {
     /// Retrieves the contents of an `inv` wire.

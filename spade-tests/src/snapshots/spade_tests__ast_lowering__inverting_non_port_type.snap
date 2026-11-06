@@ -1,4 +1,4 @@
 ---
 source: spade-tests/src/ast_lowering.rs
 ---
-extern entity x(t: inv int<8>) -> int<8>;
+unsafe extern entity x(t: inv int<8>) -> int<8>;

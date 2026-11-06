@@ -188,6 +188,10 @@ pub fn visit_impl_inner(block: &Loc<ast::ImplBlock>, ctx: &mut Context) -> Resul
                     },
                 );
             }
+            hir::Item::IntrinsicUnit(_, head) => {
+                return Err(Diagnostic::error(head, "Methods cannot be intrinsic")
+                    .help("Consider defining a free-standing function"));
+            }
             hir::Item::ExternUnit(_, head) => {
                 return Err(Diagnostic::error(head, "Methods cannot be `extern`")
                     .help("Consider defining a free-standing function"));

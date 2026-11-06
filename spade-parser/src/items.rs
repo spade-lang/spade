@@ -45,7 +45,7 @@ impl KeywordPeekingParser<Loc<Unit>> for UnitParser {
         parser.set_item_context(head.unit_kind.clone())?;
 
         let allow_stages = head.unit_kind.is_pipeline();
-        let after_head_token = parser.peek()?; // will be ; if it's extern
+        let after_head_loc = parser.peek()?.loc(); // will be ; if it's extern
         let block_result = (|| {
             if let Some(block) = parser.block(allow_stages)? {
                 let (block, block_span) = block.separate();
@@ -81,22 +81,9 @@ impl KeywordPeekingParser<Loc<Unit>> for UnitParser {
                 "`extern` units cannot have a body",
             )
             .span_suggest_remove("Remove this body", b)),
-            (None, None) => Err(Diagnostic::error(
-                &head,
-                format!("This {} is missing a body", head.unit_kind),
-            )
-            .span_suggest_replace(
-                format!("Did you forget to add the {}'s body?", head.unit_kind),
-                after_head_token,
-                " {}",
-            )
-            .span_suggest_insert_before(
-                format!("Or did you mean to declare an `extern` {}?", head.unit_kind),
-                &head.unit_kind,
-                "extern ",
-            )),
             (_, b) => Ok(Unit {
                 head: head.inner.clone(),
+                after_head_loc,
                 body: b.map(|inner| inner.map(|inner| Expression::Block(Box::new(inner)))),
             }
             .between(parser.file_id(), &head, &block_span)),

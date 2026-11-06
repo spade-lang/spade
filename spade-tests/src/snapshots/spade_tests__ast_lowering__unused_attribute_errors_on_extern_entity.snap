@@ -2,7 +2,7 @@
 source: spade-tests/src/ast_lowering.rs
 ---
 #[uwu]
-extern entity a() -> bool;
+unsafe extern entity a() -> bool;
 
 
 error: Unknown attribute 'uwu'

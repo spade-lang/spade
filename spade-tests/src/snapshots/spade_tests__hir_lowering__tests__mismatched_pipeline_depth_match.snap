@@ -1,8 +1,8 @@
 ---
 source: spade-tests/src/hir_lowering.rs
 ---
-extern pipeline(5) X(clk: clock) -> bool;
-extern pipeline(4) Y(clk: clock) -> bool;
+pipeline(5) X(clk: clock) { reg*5; }
+pipeline(4) Y(clk: clock) { reg*4; }
 
 pipeline(5) main(clk: clock, x: bool) -> bool {
         let _ = match x {

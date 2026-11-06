@@ -1,18 +1,18 @@
 ---
 source: spade-tests/src/linear_check.rs
 ---
-extern entity consumer(x: inv bool) -> bool;
+unsafe extern entity consumer(x: inv bool) -> bool;
 
 entity test() -> (bool, bool) {
     let p = port().1;
-    (inst consumer(p), inst consumer(p))
+    (unsafe { inst consumer(p) }, unsafe { inst consumer(p) })
 }
 
 
 error: Use of consumed resource
-  ┌─ testinput:5:38
+  ┌─ testinput:5:58
   │
-5 │     (inst consumer(p), inst consumer(p))
-  │                    -                 ^ Use of consumed resource
-  │                    │                  
-  │                    Previously used here
+5 │     (unsafe { inst consumer(p) }, unsafe { inst consumer(p) })
+  │                             -                            ^ Use of consumed resource
+  │                             │                             
+  │                             Previously used here

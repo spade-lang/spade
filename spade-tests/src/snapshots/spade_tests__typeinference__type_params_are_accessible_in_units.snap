@@ -1,7 +1,7 @@
 ---
 source: spade-tests/src/typeinference.rs
 ---
-extern fn produce_something<T>() -> T;
+unsafe extern fn produce_something<T>() -> T;
 
 fn test<T>() {
 

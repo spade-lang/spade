@@ -1,0 +1,16 @@
+---
+source: spade-tests/src/ast_lowering.rs
+---
+extern fn foo();
+
+
+error: External unit not marked unsafe
+  ┌─ testinput:1:1
+  │
+1 │ extern fn foo();
+  │ ^^^^^^^^^^^^^^^^ External units must be marked unsafe
+  │
+  = Consider adding `unsafe` here
+  │
+1 │ unsafe extern fn foo();
+  │ +++++++

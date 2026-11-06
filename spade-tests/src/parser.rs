@@ -363,7 +363,7 @@ snapshot_error! {
 #[test]
 fn inverted_port_type() {
     let code = r#"
-    extern entity square_wave(clk: clock, x: inv inv bool) -> bool;
+    unsafe extern entity square_wave(clk: clock, x: inv inv bool) -> bool;
     "#;
 
     build_items(code);
@@ -868,7 +868,7 @@ snapshot_error! {
 #[test]
 fn where_clause_on_extern_is_valid() {
     let code = r#"
-    extern entity foo<#uint N, #uint M>() where N: {M};
+    unsafe extern entity foo<#uint N, #uint M>() where N: {M};
     "#;
 
     build_items(code);
@@ -877,7 +877,7 @@ fn where_clause_on_extern_is_valid() {
 snapshot_error! {
     extern_unit_cannot_have_body,
     "
-    extern entity foo() {}
+    unsafe extern entity foo() {}
     "
 }
 
@@ -898,7 +898,7 @@ snapshot_error! {
 snapshot_error! {
     extern_unit_must_end_with_semicolon,
     "
-    extern entity foo()
+    unsafe extern entity foo()
     "
 }
 
@@ -1243,7 +1243,7 @@ snapshot_error! {
 snapshot_error! {
     parser_error_for_bodiful_extern_fn,
     "
-        extern fn test() {}
+        unsafe extern fn test() {}
 
         fn top() {
           test();

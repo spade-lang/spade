@@ -2,7 +2,7 @@
 source: spade-tests/src/ast_lowering.rs
 ---
 pub mod child {
-    extern fn inner();
+    unsafe extern fn inner();
 }
 
 fn test() {
@@ -13,17 +13,17 @@ fn test() {
 error: inner is inaccessible
   ┌─ testinput:6:12
   │
-2 │     extern fn inner();
-  │     ------------------ The inaccessible item is defined here
+2 │     unsafe extern fn inner();
+  │     ------------------------- The inaccessible item is defined here
   ·
 6 │     child::inner()
   │            ^^^^^ inner is inaccessible
   │
   = Consider adding `pub`
   │
-2 │     pub extern fn inner();
+2 │     pub unsafe extern fn inner();
   │     ++++
   = Or a more limited visibility like pub(lib) or pub(super)
   │
-2 │     pub(lib) extern fn inner();
+2 │     pub(lib) unsafe extern fn inner();
   │     +++++++++

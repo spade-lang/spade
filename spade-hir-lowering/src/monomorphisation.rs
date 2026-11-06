@@ -241,6 +241,7 @@ pub fn compile_items(
             }
             ExecutableItem::StructInstance => {}
             ExecutableItem::EnumInstance { .. } => {}
+            ExecutableItem::IntrinsicUnit(_, _) => {}
             ExecutableItem::ExternUnit(_, _) => {}
         }
     }
@@ -551,7 +552,9 @@ fn monomorphize_item(
         Some((ExecutableItem::EnumInstance { .. }, _)) => {
             panic!("Requesting compilation of enum instance as module")
         }
-
+        Some((ExecutableItem::IntrinsicUnit(_, _), _)) => {
+            panic!("Requesting compilation of intrinsic unit")
+        }
         Some((ExecutableItem::ExternUnit(_, _), _)) => {
             panic!("Requesting compilation of extern unit")
         }

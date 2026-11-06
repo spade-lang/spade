@@ -1,6 +1,6 @@
 mod verilog {
     #[no_mangle(all)]
-    pub extern entity add_constant<#uint N, #uint M>(
+    pub unsafe extern entity add_constant<#uint N, #uint M>(
         in: int<8>,
         out: inv int<8>
     );
@@ -9,11 +9,11 @@ mod verilog {
 entity harness(input: int<8>, named: bool) -> int<8> {
     if named {
         let out = port().1;
-        let _ = inst verilog::add_constant::$<N: 1, M: 2>(input, out);
+        let _ = unsafe { inst verilog::add_constant::$<N: 1, M: 2>(input, out) };
         *out.inspect()
     } else {
         let out = port().1;
-        let _ = inst verilog::add_constant::<1, 2>(input, out);
+        let _ = unsafe { inst verilog::add_constant::<1, 2>(input, out) };
         *out.inspect()
     }
 }

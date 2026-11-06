@@ -51,7 +51,8 @@ pub fn gather_macro_rules(module: &ast::ModuleBody, ctx: &mut Context) -> Result
                         Ok(None)
                     }
                     ast::Attribute::Documentation { .. } => Ok(None),
-                    ast::Attribute::SpadecParenSugar
+                    ast::Attribute::SpadecIntrinsic
+                    | ast::Attribute::SpadecParenSugar
                     | ast::Attribute::VerilogAttrs { .. }
                     | ast::Attribute::Optimize { .. }
                     | ast::Attribute::NoMangle { .. }
@@ -106,7 +107,8 @@ pub fn handle_external_modules(
                             deprecation_note = Some(note.clone());
                             Ok(None)
                         }
-                        ast::Attribute::SpadecParenSugar
+                        ast::Attribute::SpadecIntrinsic
+                        | ast::Attribute::SpadecParenSugar
                         | ast::Attribute::VerilogAttrs { .. }
                         | ast::Attribute::Optimize { .. }
                         | ast::Attribute::NoMangle { .. }
@@ -228,7 +230,8 @@ pub fn gather_traits_and_modules(module: &ast::ModuleBody, ctx: &mut Context) ->
                         deprecation_note = Some(note.clone());
                         Ok(None)
                     }
-                    ast::Attribute::SpadecParenSugar
+                    ast::Attribute::SpadecIntrinsic
+                    | ast::Attribute::SpadecParenSugar
                     | ast::Attribute::VerilogAttrs { .. }
                     | ast::Attribute::Optimize { .. }
                     | ast::Attribute::NoMangle { .. }
@@ -259,7 +262,8 @@ pub fn gather_traits_and_modules(module: &ast::ModuleBody, ctx: &mut Context) ->
                         deprecation_note = Some(note.clone());
                         Ok(None)
                     }
-                    ast::Attribute::SpadecParenSugar
+                    ast::Attribute::SpadecIntrinsic
+                    | ast::Attribute::SpadecParenSugar
                     | ast::Attribute::VerilogAttrs { .. }
                     | ast::Attribute::Optimize { .. }
                     | ast::Attribute::NoMangle { .. }
@@ -341,7 +345,8 @@ pub fn visit_item(item: &ast::Item, ctx: &mut Context) -> Result<()> {
                     paren_sugar = true;
                     Ok(None)
                 }
-                ast::Attribute::VerilogAttrs { .. }
+                ast::Attribute::SpadecIntrinsic
+                | ast::Attribute::VerilogAttrs { .. }
                 | ast::Attribute::Optimize { .. }
                 | ast::Attribute::SurferTranslator(_)
                 | ast::Attribute::NoMangle { .. }
@@ -466,7 +471,8 @@ pub fn visit_trait(r#trait: &Loc<ast::TraitDef>, ctx: &mut Context) -> Result<()
             Ok(None)
         }
         ast::Attribute::SpadecParenSugar => Ok(None),
-        ast::Attribute::VerilogAttrs { .. }
+        ast::Attribute::SpadecIntrinsic
+        | ast::Attribute::VerilogAttrs { .. }
         | ast::Attribute::Optimize { .. }
         | ast::Attribute::SurferTranslator(_)
         | ast::Attribute::NoMangle { .. }
@@ -793,10 +799,11 @@ pub fn re_visit_type_declaration(
                         deprecation_note = Some(note.clone());
                         Ok(None)
                     }
-                    ast::Attribute::Optimize { .. }
+                    ast::Attribute::SpadecIntrinsic
+                    | ast::Attribute::SpadecParenSugar
+                    | ast::Attribute::Optimize { .. }
                     | ast::Attribute::VerilogAttrs { .. }
                     | ast::Attribute::SurferTranslator(_)
-                    | ast::Attribute::SpadecParenSugar
                     | ast::Attribute::NoMangle { .. }
                     | ast::Attribute::Fsm { .. }
                     | ast::Attribute::Inline => Err(attr.report_unused("enum variant")),
@@ -844,9 +851,10 @@ pub fn re_visit_type_declaration(
             let _ = e.attributes.lower(&mut |attr| match &attr.inner {
                 ast::Attribute::Documentation { .. } => Ok(None),
                 ast::Attribute::Deprecated { .. } => Ok(None),
-                ast::Attribute::Optimize { .. }
-                | ast::Attribute::VerilogAttrs { .. }
+                ast::Attribute::SpadecIntrinsic
                 | ast::Attribute::SpadecParenSugar
+                | ast::Attribute::Optimize { .. }
+                | ast::Attribute::VerilogAttrs { .. }
                 | ast::Attribute::NoMangle { .. }
                 | ast::Attribute::Fsm { .. }
                 | ast::Attribute::SurferTranslator(_)
@@ -905,11 +913,12 @@ pub fn re_visit_type_declaration(
                     deprecation_note = Some(note.clone());
                     Ok(None)
                 }
-                ast::Attribute::Optimize { .. }
+                ast::Attribute::SpadecIntrinsic
+                | ast::Attribute::SpadecParenSugar
+                | ast::Attribute::Optimize { .. }
                 | ast::Attribute::VerilogAttrs { .. }
                 | ast::Attribute::NoMangle { .. }
                 | ast::Attribute::Fsm { .. }
-                | ast::Attribute::SpadecParenSugar
                 | ast::Attribute::SurferTranslator(_)
                 | ast::Attribute::Inline => Err(attr.report_unused("struct")),
             })?;
@@ -951,11 +960,12 @@ pub fn re_visit_type_declaration(
                 ast::Attribute::Documentation { .. } | ast::Attribute::Deprecated { .. } => {
                     Ok(None)
                 }
-                ast::Attribute::Optimize { .. }
+                ast::Attribute::SpadecIntrinsic
+                | ast::Attribute::SpadecParenSugar
+                | ast::Attribute::Optimize { .. }
                 | ast::Attribute::VerilogAttrs { .. }
                 | ast::Attribute::NoMangle { .. }
                 | ast::Attribute::Fsm { .. }
-                | ast::Attribute::SpadecParenSugar
                 | ast::Attribute::Inline
                 | ast::Attribute::SurferTranslator(_) => Err(attr.report_unused("type alias")),
             })?;

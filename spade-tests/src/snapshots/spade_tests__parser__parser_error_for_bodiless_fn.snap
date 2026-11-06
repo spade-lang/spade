@@ -15,7 +15,7 @@ error: This fn is missing a body
   ┌─ testinput:3:3
   │
 3 │   fn test(self);
-  │   ^^^^^^^^^^^^^
+  │   ^^^^^^^^^^^^^^
   │
   = Did you forget to add the fn's body?
   │
@@ -25,12 +25,3 @@ error: This fn is missing a body
   │
 3 │   extern fn test(self);
   │   +++++++
-
-error: `A` has no method `test`
-  ┌─ testinput:7:5
-  │
-7 │   a.test();
-  │   --^^^^--
-  │   │ │
-  │   │ No such method
-  │   This has type `A`

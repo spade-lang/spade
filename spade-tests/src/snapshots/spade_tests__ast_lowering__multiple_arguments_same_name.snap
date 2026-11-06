@@ -1,12 +1,12 @@
 ---
 source: spade-tests/src/ast_lowering.rs
 ---
-extern fn multiple(foo: bool, bar: bool, foo: bool);
+unsafe extern fn multiple(foo: bool, bar: bool, foo: bool);
 
 error: Multiple arguments with the same name
-  ┌─ testinput:1:42
+  ┌─ testinput:1:49
   │
-1 │ extern fn multiple(foo: bool, bar: bool, foo: bool);
-  │                    ---                   ^^^ foo later declared here
-  │                    │                      
-  │                    foo previously declared here
+1 │ unsafe extern fn multiple(foo: bool, bar: bool, foo: bool);
+  │                           ---                   ^^^ foo later declared here
+  │                           │                      
+  │                           foo previously declared here

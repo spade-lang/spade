@@ -2586,6 +2586,7 @@ impl<'a> Parser<'a> {
         }
 
         match start.inner.as_str() {
+            "spadec_intrinsic" => Ok(Attribute::SpadecIntrinsic),
             "spadec_paren_sugar" => Ok(Attribute::SpadecParenSugar),
             "verilog_attrs" => {
                 let (entries, _) = self.surrounded(
@@ -3777,6 +3778,7 @@ mod tests {
                 type_params: None,
                 where_clauses: vec![],
             },
+            after_head_loc: ().nowhere(),
             body: Some(
                 Expression::Block(Box::new(Block {
                     statements: vec![],
@@ -3800,6 +3802,7 @@ mod tests {
                 type_params: None,
                 where_clauses: vec![],
             },
+            after_head_loc: ().nowhere(),
             body: Some(
                 Expression::Block(Box::new(Block {
                     statements: vec![],

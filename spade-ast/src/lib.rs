@@ -716,6 +716,7 @@ impl GenericBound {
 
 #[derive(PartialEq, Debug, Clone)]
 pub enum Attribute {
+    SpadecIntrinsic,
     SpadecParenSugar,
     VerilogAttrs {
         entries: Vec<(Loc<Identifier>, Option<Loc<String>>)>,
@@ -743,6 +744,7 @@ pub enum Attribute {
 impl Attribute {
     pub fn name(&self) -> &str {
         match self {
+            Attribute::SpadecIntrinsic => "spadec_intrinsic",
             Attribute::SpadecParenSugar => "spadec_paren_sugar",
             Attribute::VerilogAttrs { .. } => "verilog_attrs",
             Attribute::Optimize { passes: _ } => "optimize",
@@ -856,6 +858,7 @@ pub struct UnitHead {
 #[derive(PartialEq, Debug, Clone)]
 pub struct Unit {
     pub head: UnitHead,
+    pub after_head_loc: Loc<()>,
     /// The body is an expression for ID assignment purposes, but semantic analysis
     /// ensures that it is always a block. If body is `None`, the entity is `extern`.
     pub body: Option<Loc<Expression>>,

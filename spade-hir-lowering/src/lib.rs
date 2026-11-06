@@ -2503,44 +2503,6 @@ impl ExprLocal for Loc<Expression> {
             };
         }
 
-        handle_special_functions! {
-            // core
-            ["core", "conv", "transmute"] => handle_transmute { allow_port },
-            ["core", "ops", "intrinsics", "eq"] => handle_eq,
-            ["core", "ops", "intrinsics", "ne"] => handle_ne,
-            ["core", "ops", "intrinsics", "bit_not"] => handle_bit_not,
-            ["core", "ops", "intrinsics", "bit_and"] => handle_bit_and,
-            ["core", "ops", "intrinsics", "bit_or"] => handle_bit_or,
-            ["core", "ops", "intrinsics", "bit_xor"] => handle_bit_xor,
-            ["core", "ops", "intrinsics", "lt"] => handle_lt,
-            ["core", "ops", "intrinsics", "le"] => handle_le,
-            ["core", "ops", "intrinsics", "gt"] => handle_gt,
-            ["core", "ops", "intrinsics", "ge"] => handle_ge,
-            ["core", "ops", "intrinsics", "connect"] => handle_connect,
-            ["core", "ports", "inspect"] => handle_inspect,
-            ["core", "ports", "port"] => handle_port,
-            ["core", "undef", "undef"] => handle_undef,
-            // std
-            ["std", "mem", "clocked_memory"] => handle_clocked_memory_decl,
-            ["std", "mem", "clocked_memory_init"] => handle_clocked_memory_initial_decl,
-            ["std", "mem", "read_memory"] => handle_read_memory,
-            ["std", "conv", "trunc"] => handle_trunc,
-            ["std", "conv", "sext"] => handle_sext,
-            ["std", "conv", "zext"] => handle_zext,
-            ["std", "conv", "concat"] => handle_concat,
-            ["std", "io", "intrinsics", "read_write_inout"] => handle_read_write_inout,
-            ["std", "io", "intrinsics", "read_write_items_inout"] => handle_read_write_items_inout,
-            ["std", "num", "trunc"] => handle_trunc,
-            ["std", "num", "sext"] => handle_sext,
-            ["std", "num", "zext"] => handle_zext,
-            ["std", "num", "concat"] => handle_concat,
-            ["std", "ops", "reduce_and"] => handle_reduce_and,
-            ["std", "ops", "reduce_or"] => handle_reduce_or,
-            ["std", "ops", "reduce_xor"] => handle_reduce_xor,
-            ["std", "ops", "comb_div"] => handle_comb_div,
-            ["std", "ops", "comb_mod"] => handle_comb_mod
-        }
-
         // Look up the name in the executable list to see if this is a type instantiation
         match ctx.item_list.executables.get(name) {
             Some(hir::ExecutableItem::EnumInstance {
@@ -2649,6 +2611,50 @@ impl ExprLocal for Loc<Expression> {
                     .at_loc(self),
                     self,
                 );
+            }
+            Some(hir::ExecutableItem::IntrinsicUnit(_, head)) => {
+                handle_special_functions! {
+                    // core
+                    ["core", "conv", "transmute"] => handle_transmute { allow_port },
+                    ["core", "ops", "intrinsics", "eq"] => handle_eq,
+                    ["core", "ops", "intrinsics", "ne"] => handle_ne,
+                    ["core", "ops", "intrinsics", "bit_not"] => handle_bit_not,
+                    ["core", "ops", "intrinsics", "bit_and"] => handle_bit_and,
+                    ["core", "ops", "intrinsics", "bit_or"] => handle_bit_or,
+                    ["core", "ops", "intrinsics", "bit_xor"] => handle_bit_xor,
+                    ["core", "ops", "intrinsics", "lt"] => handle_lt,
+                    ["core", "ops", "intrinsics", "le"] => handle_le,
+                    ["core", "ops", "intrinsics", "gt"] => handle_gt,
+                    ["core", "ops", "intrinsics", "ge"] => handle_ge,
+                    ["core", "ops", "intrinsics", "connect"] => handle_connect,
+                    ["core", "ports", "inspect"] => handle_inspect,
+                    ["core", "ports", "port"] => handle_port,
+                    ["core", "undef", "undef"] => handle_undef,
+                    // std
+                    ["std", "mem", "clocked_memory"] => handle_clocked_memory_decl,
+                    ["std", "mem", "clocked_memory_init"] => handle_clocked_memory_initial_decl,
+                    ["std", "mem", "read_memory"] => handle_read_memory,
+                    ["std", "conv", "trunc"] => handle_trunc,
+                    ["std", "conv", "sext"] => handle_sext,
+                    ["std", "conv", "zext"] => handle_zext,
+                    ["std", "conv", "concat"] => handle_concat,
+                    ["std", "io", "intrinsics", "read_write_inout"] => handle_read_write_inout,
+                    ["std", "io", "intrinsics", "read_write_items_inout"] => handle_read_write_items_inout,
+                    ["std", "num", "trunc"] => handle_trunc,
+                    ["std", "num", "sext"] => handle_sext,
+                    ["std", "num", "zext"] => handle_zext,
+                    ["std", "num", "concat"] => handle_concat,
+                    ["std", "ops", "reduce_and"] => handle_reduce_and,
+                    ["std", "ops", "reduce_or"] => handle_reduce_or,
+                    ["std", "ops", "reduce_xor"] => handle_reduce_xor,
+                    ["std", "ops", "comb_div"] => handle_comb_div,
+                    ["std", "ops", "comb_mod"] => handle_comb_mod
+                }
+
+                return Err(Diagnostic::bug(
+                    head,
+                    "Intrinsic unit with no compiler handler",
+                ));
             }
             Some(hir::ExecutableItem::ExternUnit(name, head)) => {
                 let (unit_name, type_params) = (name, &head.get_type_params());

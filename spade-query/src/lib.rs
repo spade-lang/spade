@@ -120,9 +120,9 @@ impl<'a> QueryCache {
 
                 self.visit_expression(&unit.body)
             }
-            ExecutableItem::ExternUnit(_, unit) => {
+            ExecutableItem::IntrinsicUnit(_, head) | ExecutableItem::ExternUnit(_, head) => {
                 self.things
-                    .insert(unit.loc().map(|_| QueryThing::Executable(item.clone())));
+                    .insert(head.loc().map(|_| QueryThing::Executable(item.clone())));
             }
         }
     }

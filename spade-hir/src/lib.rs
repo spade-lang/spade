@@ -998,6 +998,7 @@ impl UnitHead {
 #[derive(PartialEq, Debug, Clone, Serialize, Deserialize)]
 pub enum Item {
     Unit(Loc<Unit>),
+    IntrinsicUnit(UnitName, Loc<UnitHead>),
     ExternUnit(UnitName, Loc<UnitHead>),
 }
 
@@ -1005,6 +1006,7 @@ impl Item {
     pub fn assume_unit(&self) -> &Unit {
         match self {
             Item::Unit(u) => &u.inner,
+            Item::IntrinsicUnit(_, _) => panic!("Expected unit, got intrinsic unit"),
             Item::ExternUnit(_, _) => panic!("Expected unit, got extern unit"),
         }
     }
@@ -1017,6 +1019,7 @@ pub enum ExecutableItem {
     EnumInstance { base_enum: NameID, variant: usize },
     StructInstance,
     Unit(Loc<Unit>),
+    IntrinsicUnit(UnitName, Loc<UnitHead>),
     ExternUnit(UnitName, Loc<UnitHead>),
 }
 

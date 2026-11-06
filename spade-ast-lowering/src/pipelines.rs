@@ -77,6 +77,7 @@ pub fn maybe_perform_pipelining_tasks(
                 inputs: ast_inputs,
                 ..
             },
+        after_head_loc: _,
         body,
     } = &unit.inner;
 

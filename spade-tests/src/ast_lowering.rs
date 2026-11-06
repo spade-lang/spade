@@ -504,18 +504,10 @@ code_compiles! {
 }
 
 snapshot_error! {
-    unused_attribute_errors_on_entity_entity,
+    unused_attribute_errors_on_extern_entity,
     "
         #[uwu]
-        extern entity a() -> bool;
-    "
-}
-
-snapshot_error! {
-    unused_attribute_errors_on_extern_pipeline,
-    "
-        #[uwu]
-        extern pipeline(1) a(clk: clock) -> bool;
+        unsafe extern entity a() -> bool;
     "
 }
 
@@ -1045,7 +1037,7 @@ snapshot_error! {
 snapshot_error! {
     tuple_type_specs_can_not_contain_ports_and_values,
     "
-    extern entity x(a: (int<32>, int<32>)) -> bool;"
+    unsafe extern entity x(a: (int<32>, int<32>)) -> bool;"
 }
 
 snapshot_error! {
@@ -1079,7 +1071,7 @@ snapshot_error! {
     struct A {}
 
 
-    extern entity x(a: A) -> bool;
+    unsafe extern entity x(a: A) -> bool;
     "
 }
 
@@ -1089,7 +1081,7 @@ snapshot_error! {
     struct A {}
 
 
-    extern entity x(a: inv A) -> bool;
+    unsafe extern entity x(a: inv A) -> bool;
     "
 }
 
@@ -1115,7 +1107,7 @@ snapshot_error! {
 
 snapshot_error! {
     multiple_arguments_same_name,
-    "extern fn multiple(foo: bool, bar: bool, foo: bool);"
+    "unsafe extern fn multiple(foo: bool, bar: bool, foo: bool);"
 }
 
 snapshot_error! {
@@ -1229,7 +1221,7 @@ snapshot_error! {
     "
         struct X {}
         impl X {
-            extern fn x(self, x: bool) -> bool;
+            unsafe extern fn x(self, x: bool) -> bool;
         }
     "
 }
@@ -1485,7 +1477,7 @@ snapshot_error! {
 
 snapshot_error! {
     inverting_non_port_type,
-    "extern entity x(t: inv int<8>) -> int<8>;"
+    "unsafe extern entity x(t: inv int<8>) -> int<8>;"
 }
 
 snapshot_error! {
@@ -1611,7 +1603,7 @@ snapshot_error! {
 fn no_mangle_compiles_on_extern() {
     let code = r#"
         #[no_mangle]
-        extern entity drum_v(a: int<16>, b: int<16>) -> int<32>;
+        unsafe extern entity drum_v(a: int<16>, b: int<16>) -> int<32>;
     "#;
 
     build_items(code);
@@ -2205,9 +2197,9 @@ code_compiles! {
 code_compiles! {
     unit_param_defaults_work,
     "
-    extern fn f<#uint N = 1>();
+    unsafe extern fn f<#uint N = 1>();
     fn test() {
-        f();
+        unsafe { f(); }
     }
     "
 }
@@ -2215,9 +2207,9 @@ code_compiles! {
 code_compiles! {
     unit_param_defaults_missing_params_report,
     "
-    extern fn f<#uint N, #int M = -1>();
+    unsafe extern fn f<#uint N, #int M = -1>();
     fn test() {
-        f::<2>();
+        unsafe { f::<2>(); }
     }
     "
 }
@@ -2225,9 +2217,9 @@ code_compiles! {
 code_compiles! {
     unit_param_defaults_can_be_overridden,
     "
-    extern fn f<#uint N, #int M = -1>();
+    unsafe extern fn f<#uint N, #int M = -1>();
     fn test() {
-        f::<2, 3>();
+        unsafe { f::<2, 3>(); }
     }
     "
 }
@@ -2235,9 +2227,9 @@ code_compiles! {
 snapshot_error! {
     unit_param_defaults_can_be_skipped,
     "
-    extern fn f<#uint N, #int M, #uint O = -1>();
+    unsafe extern fn f<#uint N, #int M, #uint O = -1>();
     fn test() {
-        f::<2>();
+        unsafe { f::<2>(); }
     }
     "
 }
@@ -2245,7 +2237,7 @@ snapshot_error! {
 snapshot_error! {
     unit_param_defaults_must_be_packed_at_the_end,
     "
-    extern fn f<#uint N = 1, #uint M, #uint O = 2>() -> (T, U, V);
+    unsafe extern fn f<#uint N = 1, #uint M, #uint O = 2>() -> (T, U, V);
     "
 }
 
@@ -2400,7 +2392,7 @@ snapshot_error! {
     pub_suggestion_on_extern_is_placed_correctly,
     "
         pub mod child {
-            extern fn inner();
+            unsafe extern fn inner();
         }
 
         fn test() {
@@ -2745,5 +2737,20 @@ snapshot_error! {
             _: core::mem::Ro<bool, 128, 0>,
         };
     }
+    "#
+}
+
+snapshot_error! {
+    extern_requires_unsafe,
+    r#"
+    extern fn foo();
+    "#
+}
+
+code_compiles! {
+    intrinsic_attribute_works,
+    r#"
+    #[spadec_intrinsic]
+    fn foo();
     "#
 }

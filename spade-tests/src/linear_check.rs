@@ -87,11 +87,11 @@ snapshot_error! {
 snapshot_error! {
     unused_anonymous_expression_is_reported,
     "
-    extern entity producer() -> (inv bool, inv bool);
-    extern entity consumer(x: inv bool) -> bool;
+    unsafe extern entity producer() -> (inv bool, inv bool);
+    unsafe extern entity consumer(x: inv bool) -> bool;
 
     entity x() -> bool {
-        inst consumer(inst producer().0)
+        unsafe { inst consumer(inst producer().0) }
     }
     "
 }
@@ -124,10 +124,10 @@ snapshot_error! {
         x: inv bool,
     }
 
-    extern entity consumer(a: inv bool) -> bool;
+    unsafe extern entity consumer(a: inv bool) -> bool;
 
     entity x(a: A) -> A {
-        let _ = inst consumer(a.x);
+        let _ = unsafe { inst consumer(a.x) };
         a
     }
     "
@@ -170,13 +170,13 @@ fn linear_checking_on_registers_works() {
 snapshot_error! {
     checking_works_with_decld_value,
     "
-    extern entity consume(p: inv bool) -> bool;
+    unsafe extern entity consume(p: inv bool) -> bool;
 
     entity test() -> bool {
         decl x;
-        let _ = inst consume(x);
+        let _ = unsafe { inst consume(x) };
         let x = port().1;
-        let _ = inst consume(x);
+        let _ = unsafe { inst consume(x) };
         true
     }
     "
@@ -185,11 +185,11 @@ snapshot_error! {
 snapshot_error! {
     function_calls_consume_ports,
     "
-        extern entity consumer(x: inv bool) -> bool;
+        unsafe extern entity consumer(x: inv bool) -> bool;
 
         entity test() -> (bool, bool) {
             let p = port().1;
-            (inst consumer(p), inst consumer(p))
+            (unsafe { inst consumer(p) }, unsafe { inst consumer(p) })
         }
     "
 }

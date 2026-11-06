@@ -569,7 +569,10 @@ mod tests {
     #[test]
     fn subpipes_do_not_get_extra_delay() {
         let code = r#"
-            extern pipeline(3) sub(clk: clock) -> int<18>;
+            pipeline(3) sub(clk: clock) -> int<18> {
+                reg*3;
+                    0
+            }
 
             pipeline(3) pl(clk: clock) -> int<18> {
                     let res = inst(3) sub(clk);
@@ -588,9 +591,9 @@ mod tests {
             } => n(1, "res")
         );
 
-        let result = build_entity!(code);
+        let result = build_items(code);
 
-        assert_same_mir!(&result, &expected);
+        assert_same_mir!(&result[1], &expected);
     }
 
     #[test]
@@ -725,10 +728,10 @@ mod tests {
     #[test]
     fn correct_codegen_for_forward_references() {
         let code = r#"
-            extern entity A() -> int<16>;
+            unsafe extern entity A() -> int<16>;
 
             pipeline(1) pl(clk: clock) -> int<16> {
-                    let x_ = inst A();
+                    let x_ = unsafe { inst A() };
                 reg;
                     let x = stage(-1).x_;
                     x
@@ -1287,10 +1290,10 @@ mod tests {
     snapshot_mir! {
         inv_clocks_codegen_correctly,
         r#"
-        extern entity foo(clk: clock, clk_out: inv clock);
+        unsafe extern entity foo(clk: clock, clk_out: inv clock);
 
         entity main(clk_in: clock, clk_out: inv clock) {
-            inst foo(clk_in, clk_out)
+            unsafe { inst foo(clk_in, clk_out) }
         }
         "#,
         all
@@ -1310,8 +1313,8 @@ mod tests {
     snapshot_error! {
         mismatched_pipeline_depth_match,
         "
-        extern pipeline(5) X(clk: clock) -> bool;
-        extern pipeline(4) Y(clk: clock) -> bool;
+        pipeline(5) X(clk: clock) { reg*5; }
+        pipeline(4) Y(clk: clock) { reg*4; }
 
         pipeline(5) main(clk: clock, x: bool) -> bool {
                 let _ = match x {
@@ -1327,8 +1330,8 @@ mod tests {
     snapshot_error! {
         mismatched_pipeline_depth_if,
         "
-        extern pipeline(5) X(clk: clock) -> bool;
-        extern pipeline(4) Y(clk: clock) -> bool;
+        pipeline(5) X(clk: clock) -> bool { reg*5; false }
+        pipeline(4) Y(clk: clock) -> bool { reg*4; true }
 
         pipeline(5) main(clk: clock, x: bool) -> bool {
                 let _ = if x {
@@ -1393,10 +1396,10 @@ mod tests {
     snapshot_error! {
         instantiating_extern_generic_which_is_non_intrinsic_is_error,
         "
-            extern fn a<T>() -> T;
+            unsafe extern fn a<T>() -> T;
 
             fn main() -> int<32> {
-                a()
+                unsafe { a() }
             }
         "
     }
@@ -1434,10 +1437,10 @@ mod tests {
     #[test]
     fn named_arguments_get_passed_in_correct_order() {
         let code = r#"
-            extern fn sub(x: bool, y: bool) -> bool;
+            unsafe extern fn sub(x: bool, y: bool) -> bool;
 
             fn test(a: bool, b: bool) -> bool {
-                sub(y: a, x: b)
+                unsafe { sub(y: a, x: b) }
             }
         "#;
 
@@ -2018,7 +2021,7 @@ mod tests {
     snapshot_error! {
         let_binding_inout_produes_error,
         "
-        extern entity consumer(#[no_mangle] t: inout<bool>);
+        unsafe extern entity consumer(#[no_mangle] t: inout<bool>);
         entity test(#[no_mangle] t: inout<bool>) {
             let t_ = t;
             inst consumer(t_)
@@ -2028,7 +2031,7 @@ mod tests {
     snapshot_error! {
         reg_binding_inout_produes_error,
         "
-        extern entity consumer(#[no_mangle] t: inout<int<8>>);
+        unsafe extern entity consumer(#[no_mangle] t: inout<int<8>>);
 
         entity test(clk: clock, #[no_mangle] t: inout<int<8>>) {
             reg(clk) t_ = t;
@@ -2242,7 +2245,7 @@ mod argument_list_tests {
 
     snapshot_error! {
         too_many_args,
-        "extern fn test(a: bool, b: bool) -> bool;
+        "unsafe extern fn test(a: bool, b: bool) -> bool;
         fn main() -> bool {
             test(true, true, true)
         }
@@ -2251,7 +2254,7 @@ mod argument_list_tests {
 
     snapshot_error! {
         too_few_args,
-        "extern fn test(a: bool, b: bool) -> bool;
+        "unsafe extern fn test(a: bool, b: bool) -> bool;
         fn main() -> bool {
             test(true)
         }
@@ -2260,7 +2263,7 @@ mod argument_list_tests {
 
     snapshot_error! {
         shorthand_named_argument_missing,
-        "extern fn test(a: bool, b: bool) -> bool;
+        "unsafe extern fn test(a: bool, b: bool) -> bool;
         fn main() -> bool {
             let (a, b, c) = (true, true, true);
             test(a:)
@@ -2270,7 +2273,7 @@ mod argument_list_tests {
 
     snapshot_error! {
         shorthand_duplicate_named_argument_missing,
-        "extern fn test(a: bool, b: bool) -> bool;
+        "unsafe extern fn test(a: bool, b: bool) -> bool;
         fn main() -> bool {
             let (a, b, c) = (true, true, true);
             test(a:, a:, b:)
@@ -2280,7 +2283,7 @@ mod argument_list_tests {
 
     snapshot_error! {
         long_named_argument_missing,
-        "extern fn test(a: bool, b: bool) -> bool;
+        "unsafe extern fn test(a: bool, b: bool) -> bool;
         fn main() -> bool {
             test(a: true)
         }
@@ -2289,7 +2292,7 @@ mod argument_list_tests {
 
     snapshot_error! {
         long_duplicate_named_arg,
-        "extern fn test(a: bool, b: bool) -> bool;
+        "unsafe extern fn test(a: bool, b: bool) -> bool;
         fn main() -> bool {
             test(a: true, a: true, b: true)
         }
@@ -2298,7 +2301,7 @@ mod argument_list_tests {
 
     snapshot_error! {
         long_fake_named_arg,
-        "extern fn test(a: bool, b: bool) -> bool;
+        "unsafe extern fn test(a: bool, b: bool) -> bool;
         fn main() -> bool {
             test(a: true, c: true, b: true)
         }

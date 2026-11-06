@@ -16,10 +16,10 @@ error: Argument type mismatch. Expected Number<#uint> got A
  4 │     trunc(a)
    │           ^ Expected Number<_>
    │
-   ┌─ <compiler dir>/stdlib/num.spade:56:21
+   ┌─ <compiler dir>/stdlib/num.spade:58:14
    │
-56 │ pub extern fn trunc<N, M>(x: N) -> M;
-   │                     - Type Number<_> inferred here
+58 │ pub fn trunc<N, M>(x: N) -> M;
+   │              - Type Number<_> inferred here
    │
    = note: Expected: Number<_>
                 Got: A

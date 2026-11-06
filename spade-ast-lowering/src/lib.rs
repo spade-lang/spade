@@ -1384,152 +1384,207 @@ pub fn visit_unit(
         head:
             ast::UnitHead {
                 visibility: _,
-                unsafe_token: _,
-                extern_token: _,
+                unsafe_token,
+                extern_token,
                 name,
                 attributes,
                 inputs: _,
                 output_type: _,
-                unit_kind: _,
+                unit_kind,
                 type_params,
                 where_clauses: _,
             },
+        after_head_loc,
         body,
     } = &unit.inner;
 
-    ctx.symtab.new_scope();
+    ctx.in_new_scope(|ctx| {
+        let path = extra_path
+            .as_ref()
+            .unwrap_or(&Path(vec![]))
+            .join(Path::ident(*name))
+            .at_loc(&name.loc());
 
-    let path = extra_path
-        .unwrap_or(Path(vec![]))
-        .join(Path::ident(*name))
-        .at_loc(&name.loc());
+        let (id, head) = ctx.symtab.lookup_unit(&path, false).map_err(|_| {
+            diag_anyhow!(
+                path,
+                "Attempting to lower an entity that has not been added to the symtab previously"
+            )
+        })?;
 
-    let (id, head) = ctx.symtab.lookup_unit(&path, false).map_err(|_| {
-        diag_anyhow!(
-            path,
-            "Attempting to lower an entity that has not been added to the symtab previously"
-        )
-    })?;
+        ctx.current_unit = Some(head.inner.clone());
 
-    ctx.current_unit = Some(head.inner.clone());
+        let all_type_params = head.get_type_params();
 
-    let all_type_params = head.get_type_params();
+        let mut unit_name = if all_type_params.is_empty() {
+            hir::UnitName::FullPath(id.clone().at_loc(name))
+        } else {
+            hir::UnitName::WithID(id.clone().at_loc(name))
+        };
 
-    let mut unit_name = if all_type_params.is_empty() {
-        hir::UnitName::FullPath(id.clone().at_loc(name))
-    } else {
-        hir::UnitName::WithID(id.clone().at_loc(name))
-    };
+        let mut intrinsic_loc = None;
 
-    let attributes = attributes.lower(&mut |attr: &Loc<ast::Attribute>| match &attr.inner {
-        ast::Attribute::Optimize { passes } => Ok(Some(hir::Attribute::Optimize {
-            passes: passes.clone(),
-        })),
-        ast::Attribute::NoMangle { .. } => {
-            if let Some(generic_list) = type_params {
-                // if it's a verilog extern (so `body.is_none()`), then we allow generics insofar
-                // as they are numbers or strings (checked later on)
-                if body.is_some() {
-                    Err(
-                        Diagnostic::error(attr, "no_mangle is not allowed on generic units")
-                            .primary_label("no_mangle not allowed here")
-                            .secondary_label(generic_list, "Because this unit is generic"),
+        let attributes = attributes.lower(&mut |attr: &Loc<ast::Attribute>| match &attr.inner {
+            ast::Attribute::Optimize { passes } => Ok(Some(hir::Attribute::Optimize {
+                passes: passes.clone(),
+            })),
+            ast::Attribute::SpadecIntrinsic => {
+                intrinsic_loc = Some(attr.loc());
+                Ok(None)
+            }
+            ast::Attribute::NoMangle { .. } => {
+                if let Some(generic_list) = type_params {
+                    // if it's a verilog extern (so `body.is_none()`), then we allow generics insofar
+                    // as they are numbers or strings (checked later on)
+                    if body.is_some() {
+                        Err(
+                            Diagnostic::error(attr, "no_mangle is not allowed on generic units")
+                                .primary_label("no_mangle not allowed here")
+                                .secondary_label(generic_list, "Because this unit is generic"),
+                        )
+                    } else {
+                        // yucky code duplication
+                        unit_name = hir::UnitName::Unmangled(
+                            name.inner.as_str().to_owned(),
+                            id.clone().at_loc(name),
+                        );
+                        Ok(None)
+                    }
+                } else if let Some(generic_list) = scope_type_params {
+                    Err(Diagnostic::error(
+                        attr,
+                        "no_mangle is not allowed on units inside generic impls",
                     )
+                    .primary_label("no_mangle not allowed here")
+                    .secondary_label(generic_list, "Because this impl is generic"))
                 } else {
-                    // yucky code duplication
                     unit_name = hir::UnitName::Unmangled(
                         name.inner.as_str().to_owned(),
                         id.clone().at_loc(name),
                     );
                     Ok(None)
                 }
-            } else if let Some(generic_list) = scope_type_params {
-                Err(Diagnostic::error(
-                    attr,
-                    "no_mangle is not allowed on units inside generic impls",
-                )
-                .primary_label("no_mangle not allowed here")
-                .secondary_label(generic_list, "Because this impl is generic"))
-            } else {
-                unit_name = hir::UnitName::Unmangled(
-                    name.inner.as_str().to_owned(),
-                    id.clone().at_loc(name),
-                );
-                Ok(None)
+            }
+            ast::Attribute::VerilogAttrs { entries } => Ok(Some(hir::Attribute::VerilogAttrs {
+                entries: entries.clone(),
+            })),
+            ast::Attribute::Deprecated { .. } => Ok(None),
+            ast::Attribute::Documentation { .. } => Ok(None),
+            ast::Attribute::Inline => Ok(Some(hir::Attribute::Inline)),
+            _ => Err(attr.report_unused("a unit")),
+        })?;
+
+        // If this is a extern entity
+        if let Some(extern_token) = extern_token {
+            if unsafe_token.is_none() {
+                return Err(Diagnostic::error(head, "External unit not marked unsafe")
+                    .primary_label("External units must be marked unsafe")
+                    .span_suggest_insert_before(
+                        "Consider adding `unsafe` here",
+                        extern_token,
+                        "unsafe ",
+                    ));
+            }
+
+            match head.unit_kind.inner {
+                hir::UnitKind::Function(_) | hir::UnitKind::Entity => {
+                    return Ok(hir::Item::ExternUnit(unit_name, head));
+                }
+                hir::UnitKind::Pipeline { .. } => {
+                    return Err(Diagnostic::error(&head, "Pipeline marked `extern`")
+                        .primary_label("Pipelines cannot be external")
+                        .secondary_label(&head.unit_kind, "Because it is a pipeline"));
+                }
             }
         }
-        ast::Attribute::VerilogAttrs { entries } => Ok(Some(hir::Attribute::VerilogAttrs {
-            entries: entries.clone(),
-        })),
-        ast::Attribute::Deprecated { .. } => Ok(None),
-        ast::Attribute::Documentation { .. } => Ok(None),
-        ast::Attribute::Inline => Ok(Some(hir::Attribute::Inline)),
-        _ => Err(attr.report_unused("a unit")),
-    })?;
 
-    // If this is a extern entity
-    if body.is_none() {
-        ctx.symtab.close_scope();
-        return Ok(hir::Item::ExternUnit(unit_name, head));
-    }
+        // Add the inputs to the symtab
+        let inputs = head
+            .inputs
+            .0
+            .iter()
+            .map(
+                |hir::Parameter {
+                     name: ident,
+                     ty,
+                     no_mangle: _,
+                     wire,
+                     field_translator: _,
+                 }| {
+                    Input {
+                        wire: *wire,
+                        name: ctx.symtab.add_local_variable(*ident).at_loc(ident),
+                        ty: ty.clone(),
+                    }
+                },
+            )
+            .collect::<Vec<_>>();
 
-    // Add the inputs to the symtab
-    let inputs = head
-        .inputs
-        .0
-        .iter()
-        .map(
-            |hir::Parameter {
-                 name: ident,
-                 ty,
-                 no_mangle: _,
-                 wire,
-                 field_translator: _,
-             }| {
-                Input {
-                    wire: *wire,
-                    name: ctx.symtab.add_local_variable(*ident).at_loc(ident),
-                    ty: ty.clone(),
-                }
-            },
-        )
-        .collect::<Vec<_>>();
-
-    // Add the type params to the symtab to make them visible in the body
-    for param in all_type_params {
-        if let hir::TypeParam {
-            name: hir::Generic::Named(ref name_id),
-            trait_bounds: _,
-            meta: _,
-            default: _,
-        } = param.inner
-        {
-            let ident = param.ident().unwrap();
-            ctx.symtab.re_add_type(*ident, name_id.inner.clone())
+        // Add the type params to the symtab to make them visible in the body
+        for param in all_type_params {
+            if let hir::TypeParam {
+                name: hir::Generic::Named(ref name_id),
+                trait_bounds: _,
+                meta: _,
+                default: _,
+            } = param.inner
+            {
+                let ident = param.ident().unwrap();
+                ctx.symtab.re_add_type(*ident, name_id.inner.clone())
+            }
         }
-    }
 
-    ctx.pipeline_ctx = maybe_perform_pipelining_tasks(unit, &head, ctx)?;
+        ctx.pipeline_ctx = maybe_perform_pipelining_tasks(unit, &head, ctx)?;
 
-    let body = body
-        .as_ref()
-        .unwrap()
-        .map_ref(|body| visit_expression(body, ctx));
+        let result = match (body, intrinsic_loc) {
+            (Some(body), Some(intrinsic)) => {
+                return Err(
+                    Diagnostic::error(body, "Unit with body declared as intrinsic")
+                        .primary_label(
+                            "Intrinsics are implemented by the compiler and cannot have a body",
+                        )
+                        .secondary_label(intrinsic, "Marked as intrinsic here")
+                        .secondary_label(body, "Body found here"),
+                );
+            }
+            (None, None) => {
+                return Err(Diagnostic::error(
+                    &head,
+                    format!("This {} is missing a body", unit_kind),
+                )
+                .span_suggest_replace(
+                    format!("Did you forget to add the {}'s body?", unit_kind),
+                    after_head_loc,
+                    " {}",
+                )
+                .span_suggest_insert_before(
+                    format!("Or did you mean to declare an `extern` {}?", unit_kind),
+                    unit_kind,
+                    "extern ",
+                ));
+            }
+            (Some(body), None) => {
+                let body = body.map_ref(|body| visit_expression(body, ctx));
 
-    ctx.symtab.close_scope();
-    ctx.current_unit = None;
+                Ok(hir::Item::Unit(expand_gen_expr(
+                    hir::Unit {
+                        name: unit_name,
+                        head: head.clone().inner,
+                        attributes,
+                        inputs,
+                        body,
+                    }
+                    .at_loc(unit),
+                    ctx,
+                )?))
+            }
+            (None, Some(_)) => Ok(hir::Item::IntrinsicUnit(unit_name, head)),
+        };
 
-    Ok(hir::Item::Unit(expand_gen_expr(
-        hir::Unit {
-            name: unit_name,
-            head: head.clone().inner,
-            attributes,
-            inputs,
-            body,
-        }
-        .at_loc(unit),
-        ctx,
-    )?))
+        ctx.current_unit = None;
+
+        result
+    })
 }
 
 #[tracing::instrument(skip_all, fields(name=?trait_specs))]
@@ -1722,7 +1777,10 @@ pub fn visit_module_body(body: &ast::ModuleBody, ctx: &mut Context) -> Result<()
                 hir::Item::Unit(u) => ctx
                     .item_list
                     .add_executable(u.name.name_id().clone(), ExecutableItem::Unit(u))?,
-
+                hir::Item::IntrinsicUnit(name, head) => ctx.item_list.add_executable(
+                    name.name_id().clone(),
+                    ExecutableItem::IntrinsicUnit(name, head),
+                )?,
                 hir::Item::ExternUnit(name, head) => ctx.item_list.add_executable(
                     name.name_id().clone(),
                     ExecutableItem::ExternUnit(name, head),
@@ -1990,14 +2048,15 @@ fn try_visit_statement(
                 {
                     Ok(None)
                 }
-                ast::Attribute::VerilogAttrs { .. }
+                ast::Attribute::SpadecIntrinsic
+                | ast::Attribute::SpadecParenSugar
+                | ast::Attribute::VerilogAttrs { .. }
                 | ast::Attribute::NoMangle { .. }
                 | ast::Attribute::Fsm { .. }
                 | ast::Attribute::Optimize { .. }
                 | ast::Attribute::Deprecated { .. }
                 | ast::Attribute::Documentation { .. }
                 | ast::Attribute::SurferTranslator(_)
-                | ast::Attribute::SpadecParenSugar
                 | ast::Attribute::Inline => Err(attr.report_unused("let binding")),
             })?;
 
@@ -2019,14 +2078,15 @@ fn try_visit_statement(
                 {
                     Ok(None)
                 }
-                ast::Attribute::VerilogAttrs { .. }
+                ast::Attribute::SpadecIntrinsic
+                | ast::Attribute::SpadecParenSugar
+                | ast::Attribute::VerilogAttrs { .. }
                 | ast::Attribute::NoMangle { .. }
                 | ast::Attribute::Fsm { .. }
                 | ast::Attribute::Optimize { .. }
                 | ast::Attribute::Deprecated { .. }
                 | ast::Attribute::Documentation { .. }
                 | ast::Attribute::SurferTranslator(_)
-                | ast::Attribute::SpadecParenSugar
                 | ast::Attribute::Inline => Err(attr.report_unused("expression statement")),
             })?;
             Ok(vec![hir::Statement::Expression(value).at_loc(expr)])

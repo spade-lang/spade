@@ -729,7 +729,7 @@ snapshot_error! {
 #[test]
 fn tuple_match_regression_1() {
     let code = "
-        extern fn accumulator_mem(
+        unsafe extern fn accumulator_mem(
             write: Option<(int<10>, int<40>)>
         ) -> bool;
 
@@ -742,7 +742,7 @@ fn tuple_match_regression_1() {
                 _ => None()
             };
 
-            let _ = accumulator_mem(write);
+            let _ = unsafe { accumulator_mem(write) };
         }
     ";
     build_items_with_stdlib(code);
@@ -758,7 +758,7 @@ fn second_integer_resolves_correctly() {
             d2: int<40>
         }
 
-        extern fn accumulator_mem(
+        unsafe extern fn accumulator_mem(
             write: Option<(int<10>, int<40>)>
         ) -> AccMemOut;
 
@@ -775,7 +775,7 @@ fn second_integer_resolves_correctly() {
                     (_, _) => None()
                 };
 
-                let acc_mem_out = accumulator_mem(write);
+                let acc_mem_out = unsafe { accumulator_mem(write) };
         }
     ";
     build_items_with_stdlib(code);
@@ -1243,7 +1243,7 @@ snapshot_error! {
 snapshot_error! {
     type_params_are_accessible_in_units,
     "
-        extern fn produce_something<T>() -> T;
+        unsafe extern fn produce_something<T>() -> T;
 
         fn test<T>() {
 
@@ -1260,7 +1260,7 @@ snapshot_error! {
     type_params_are_accessible_in_units2,
     "
         mod mem {
-            extern fn produce_something<#uint N>() -> int<N>;
+            unsafe extern fn produce_something<#uint N>() -> int<N>;
 
             fn test<#uint N>() {
                 let a: int<N> = produce_something::<8>();
@@ -1799,7 +1799,7 @@ snapshot_error! {
 snapshot_error! {
     negative_int_sizes_are_gracefully_disallowed,
     "
-        extern fn make_an_int_appear<#uint N>() -> uint<N>;
+        unsafe extern fn make_an_int_appear<#uint N>() -> uint<N>;
 
         fn test() {
             let x: uint<-1> = make_an_int_appear();
@@ -2181,7 +2181,8 @@ code_compiles! {
     "
         mod std {
             pub mod conv {
-                pub extern fn trunc<N, M>(x: N) -> M;
+                #[spadec_intrinsic]
+                pub fn trunc<N, M>(x: N) -> M;
             }
         }
         use std::conv::trunc;
@@ -2201,7 +2202,7 @@ code_compiles! {
 
         fn test() {
             let x = Opt::Some(8u8);
-            let addr: Opt<uint<4>> = x.map(fn |addr| {trunc(addr)});
+            let addr: Opt<uint<4>> = x.map(fn |addr| unsafe { trunc(addr) });
         }
     "
 }

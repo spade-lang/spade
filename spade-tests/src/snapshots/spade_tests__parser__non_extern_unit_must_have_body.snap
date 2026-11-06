@@ -8,7 +8,7 @@ error: This entity is missing a body
   ┌─ testinput:1:1
   │
 1 │ entity foo();
-  │ ^^^^^^^^^^^^
+  │ ^^^^^^^^^^^^^
   │
   = Did you forget to add the entity's body?
   │
