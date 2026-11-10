@@ -15,3 +15,6 @@ spade-common.workspace = true
 spade-diagnostics.workspace = true
 
 num.workspace = true
+
+[lints]
+workspace = true
