@@ -294,6 +294,16 @@ impl PrettyDebug for ExprKind {
             crate::ExprKind::TypeCast(base, ty) => {
                 format!("{} as {}", base.pretty_debug(), ty.pretty_debug())
             }
+            crate::ExprKind::InvCtor {
+                inv_loc: _,
+                callee,
+                args,
+                turbofish,
+            } => {
+                code! {
+                    [0] format!("inv {}::<{}>{}", callee.pretty_debug(), turbofish.pretty_debug(), args.pretty_debug());
+                }.to_string()
+            }
             crate::ExprKind::MethodCall {
                 target,
                 name,

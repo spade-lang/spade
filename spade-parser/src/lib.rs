@@ -346,14 +346,14 @@ impl<'a> Parser<'a> {
     #[trace_parser]
     pub fn path_with_turbofish(
         &mut self,
-    ) -> Result<Option<(Loc<Path>, bool, Option<Loc<TurbofishInner>>)>> {
+    ) -> Result<Option<(Loc<Path>, Option<Loc<()>>, Option<Loc<TurbofishInner>>)>> {
         if !self.peek_cond(TokenKind::is_identifier, "Identifier")? {
             return Ok(None);
         }
 
         let (path, has_trailing_separator) = self.path_allow_trailing_separator()?;
 
-        let is_macro = self.peek_and_eat(&TokenKind::Not)?.is_some();
+        let macro_loc = self.peek_and_eat(&TokenKind::Not)?.map(|tok| tok.loc());
 
         if has_trailing_separator {
             if self.peek_kind(&TokenKind::Lt)? {
@@ -362,7 +362,7 @@ impl<'a> Parser<'a> {
 
                 Ok(Some((
                     path,
-                    is_macro,
+                    macro_loc,
                     Some(params.map(TurbofishInner::Positional)),
                 )))
             } else if self.peek_kind(&TokenKind::Dollar)? {
@@ -378,14 +378,14 @@ impl<'a> Parser<'a> {
 
                 Ok(Some((
                     path,
-                    is_macro,
+                    macro_loc,
                     Some(TurbofishInner::Named(params).at_loc(&loc)),
                 )))
             } else {
-                Ok(Some((path, is_macro, None)))
+                Ok(Some((path, macro_loc, None)))
             }
         } else {
-            Ok(Some((path, is_macro, None)))
+            Ok(Some((path, macro_loc, None)))
         }
     }
 
@@ -925,6 +925,56 @@ impl<'a> Parser<'a> {
                 &start.span,
                 &block_loc,
             ),
+        ))
+    }
+
+    #[trace_parser]
+    pub fn inv_constructor(&mut self, braces: ExprBraces) -> Result<Option<Loc<Expression>>> {
+        let inv = peek_for!(self, &TokenKind::Inv);
+
+        let peeked = self.peek()?;
+        let Some((path, macro_loc, turbofish)) = self.path_with_turbofish()? else {
+            return Err(Diagnostic::from(UnexpectedToken {
+                got: peeked,
+                expected: vec!["identifier"],
+            }));
+        };
+
+        if let Some(loc) = &macro_loc {
+            return Err(Diagnostic::error(
+                ().between_locs(&path, loc),
+                "Unexpected path to macro while parsing inverted constructor",
+            )
+            .span_suggest_remove("Consider removing the `!` symbol", loc));
+        }
+
+        let (full_loc, tf, args) = match (turbofish, self.argument_list(braces)?) {
+            (None, None) => {
+                let full_loc = ().between(self.file_id(), &inv, &path);
+                (full_loc, None, None)
+            }
+            (Some(tf), None) => {
+                return Err(Diagnostic::error(self.peek()?, "Expected argument list")
+                    .primary_label("Expected argument list")
+                    .secondary_label(
+                        tf,
+                        "Type parameters can only be specified on function calls",
+                    ));
+            }
+            (tf, Some(args)) => {
+                let full_loc = ().between(self.file_id(), &inv, &args);
+                (full_loc, tf, Some(args))
+            }
+        };
+
+        Ok(Some(
+            Expression::InvCtor {
+                inv_loc: inv.loc(),
+                callee: path,
+                args,
+                turbofish: tf,
+            }
+            .at_loc(&full_loc),
         ))
     }
 

@@ -333,6 +333,7 @@ impl ServerBackend {
                             | spade_hir::ExprKind::RangeIndex { .. }
                             | spade_hir::ExprKind::TupleIndex(_, _)
                             | spade_hir::ExprKind::TypeCast(_, _)
+                            | spade_hir::ExprKind::InvCtor { .. }
                             | spade_hir::ExprKind::Call { .. }
                             | spade_hir::ExprKind::BinaryOperator(_, _, _)
                             | spade_hir::ExprKind::UnaryOperator(_, _)

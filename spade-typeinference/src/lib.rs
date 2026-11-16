@@ -1115,6 +1115,7 @@ impl TypeState {
             | ExprKind::TypeCast(_, _)
             | ExprKind::ConstTypeExpr(_)
             | ExprKind::MethodCall { .. }
+            | ExprKind::InvCtor { .. }
             | ExprKind::Call { .. }
             | ExprKind::AssociatedCall { .. }
             | ExprKind::BinaryOperator(_, _, _)
@@ -1228,6 +1229,7 @@ impl TypeState {
         &mut self,
         args: &[Argument<Expression, TypeSpec>],
         takes_self: bool,
+        inv_ctor: bool,
         ctx: &Context,
         generic_list: &GenericListToken,
         self_view_layers_delta: i32,
@@ -1240,8 +1242,15 @@ impl TypeState {
                 kind,
             } = arg;
 
+            // Invert parameter types if the parameter list is for an inv constructor
+            let target_type = match *target_type {
+                t if !inv_ctor => t.clone(),
+                TypeSpec::Inverted(t) => t.inner.clone(),
+                t => TypeSpec::Inverted(Box::new((*t).clone().nowhere())),
+            };
+
             let mut target_tv =
-                self.type_var_from_hir(value.loc(), target_type, generic_list, ctx)?;
+                self.type_var_from_hir(value.loc(), &target_type, generic_list, ctx)?;
 
             let mut value_tv = value.inner.get_type(self);
 
@@ -1362,6 +1371,30 @@ impl TypeState {
             ExprKind::UnaryOperator(_, _) => {
                 self.visit_unary_operator(expression, ctx, generic_list)?
             }
+            ExprKind::InvCtor {
+                inv_loc,
+                callee,
+                args,
+                turbofish,
+            } => {
+                let head = ctx.symtab.unit_by_id(&callee.inner);
+
+                self.handle_function_like(
+                    expression.map_ref(|e| e.id),
+                    &expression.get_type(self),
+                    &FunctionLikeName::Free(callee.inner.clone()),
+                    &head,
+                    &CallKind::Function,
+                    args,
+                    ctx,
+                    true,
+                    false,
+                    Some(*inv_loc),
+                    0,
+                    turbofish.as_ref(),
+                    generic_list,
+                )?;
+            }
             ExprKind::Call {
                 kind,
                 callee,
@@ -1382,6 +1415,7 @@ impl TypeState {
                     ctx,
                     true,
                     false,
+                    None,
                     0,
                     turbofish.as_ref(),
                     generic_list,
@@ -1528,6 +1562,8 @@ impl TypeState {
         // If we are calling a method, we have an implicit self argument which means
         // that any error reporting number of arguments should be reduced by one
         takes_self: bool,
+        // Whether the output type is inverted (used by inv constructors)
+        inv_ctor_loc: Option<Loc<()>>,
         self_view_layers_delta: i32,
         turbofish: Option<&Loc<ArgumentList<TypeExpression>>>,
         generic_list: &GenericListToken,
@@ -1683,6 +1719,7 @@ impl TypeState {
         self.type_check_argument_list(
             &matched_args,
             takes_self,
+            inv_ctor_loc.is_some(),
             ctx,
             &unit_generic_list,
             self_view_layers_delta,
@@ -1785,7 +1822,7 @@ impl TypeState {
             diag
         })?;
 
-        let return_type = head
+        let mut return_type = head
             .output_type
             .as_ref()
             .map(|o| self.type_var_from_hir(expression_id.loc(), o, &unit_generic_list, ctx))
@@ -1797,6 +1834,10 @@ impl TypeState {
                     vec![],
                 ))
             });
+
+        if let Some(loc) = inv_ctor_loc {
+            return_type = TypeVar::inverted(loc, return_type).insert(self);
+        }
 
         self.unify(expression_type, &return_type, ctx)
             .into_default_diagnostic(expression_id.loc(), self)?;

@@ -300,6 +300,12 @@ impl ExprKindExt for ExprKind {
         match &self {
             ExprKind::IntLiteral(_, _) => true,
             ExprKind::TypeLevelInteger(_) => true,
+            ExprKind::InvCtor {
+                inv_loc: _,
+                callee,
+                args: _,
+                turbofish: _,
+            } => callee.contains_start(loc),
             ExprKind::MethodCall {
                 target: _,
                 name,

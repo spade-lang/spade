@@ -858,6 +858,9 @@ fn descriptive_loc(expr: &Loc<Expression>) -> Option<Loc<()>> {
         spade_hir::ExprKind::TypeLevelBool(_) => None,
         spade_hir::ExprKind::TypeLevelInteger(_) => None,
         spade_hir::ExprKind::FieldAccess(_, field) => Some(field.loc()),
+        spade_hir::ExprKind::InvCtor {
+            inv_loc, callee, ..
+        } => Some(().between_locs(inv_loc, callee)),
         spade_hir::ExprKind::MethodCall {
             name, call_kind, ..
         } => Some(match &call_kind {

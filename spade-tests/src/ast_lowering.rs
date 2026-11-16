@@ -2754,3 +2754,51 @@ code_compiles! {
     fn foo();
     "#
 }
+
+code_compiles! {
+    inv_ctor_works,
+    "
+        struct S {
+            inner: inv bool,
+        }
+
+        fn test() -> inv S {
+            inv S(false)
+        }
+    "
+}
+
+snapshot_error! {
+    inv_ctor_rejects_enum,
+    "
+        enum E {
+            X { inner: inv bool },
+        }
+
+        fn test() -> inv E {
+            inv E::X(false)
+        }
+    "
+}
+
+snapshot_error! {
+    inv_ctor_rejects_unit,
+    "
+        fn example() {}
+
+        fn test() {
+            inv example(false);
+        }
+    "
+}
+
+snapshot_error! {
+    inv_ctor_rejects_extern_unit,
+    "
+        unsafe extern fn example();
+
+        fn test() {
+            inv example(false);
+        }
+    "
+}

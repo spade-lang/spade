@@ -118,6 +118,7 @@ impl LocExprExt for Loc<hir::Expression> {
             ExprKind::TupleIndex(l, _) => l.runtime_requirement_witness(ctx),
             ExprKind::FieldAccess(l, _) => l.runtime_requirement_witness(ctx),
             ExprKind::TypeCast(l, _) => l.runtime_requirement_witness(ctx),
+            ExprKind::InvCtor { .. } => Some(self.clone()),
             ExprKind::Call {
                 kind: CallKind::Function,
                 callee,
@@ -1405,6 +1406,7 @@ impl ExprLocal for Loc<Expression> {
             }
             ExprKind::StageReady => Ok(None),
             ExprKind::StageValid => Ok(None),
+            ExprKind::InvCtor { .. } => Ok(None),
             ExprKind::Call { .. } => Ok(None),
             ExprKind::TypeLevelIf { .. } => diag_bail!(
                 self,
@@ -2141,6 +2143,18 @@ impl ExprLocal for Loc<Expression> {
                     .near_loc(self),
                     self,
                 )
+            }
+            ExprKind::InvCtor {
+                inv_loc: _,
+                callee,
+                args,
+                turbofish: _,
+            } => {
+                let head = ctx.symtab.symtab().unit_by_id(callee);
+                let args = match_args_with_params(args, &head.inputs.inner, false)
+                    .map_err(Diagnostic::from)?;
+
+                result.append(self.handle_call(callee, &args, &head, &vec![], ctx)?);
             }
             ExprKind::Call {
                 kind,

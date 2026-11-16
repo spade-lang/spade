@@ -1,0 +1,18 @@
+---
+source: spade-tests/src/parser.rs
+---
+fn test() -> inv S {
+    inv mac!();
+}
+
+
+error: Unexpected path to macro while parsing inverted constructor
+  ┌─ testinput:2:9
+  │
+2 │     inv mac!();
+  │         ^^^^
+  │
+  = Consider removing the `!` symbol
+  │
+2 │     inv mac!();
+  │            -

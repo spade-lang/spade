@@ -1,0 +1,13 @@
+---
+source: spade-tests/src/parser.rs
+---
+fn test() -> inv S {
+    inv ();
+}
+
+
+error: Unexpected `(`, expected `identifier`
+  ┌─ testinput:2:9
+  │
+2 │     inv ();
+  │         ^ expected `identifier`

@@ -223,6 +223,12 @@ pub enum ExprKind {
     TupleIndex(Box<Loc<Expression>>, Loc<u128>),
     FieldAccess(Box<Loc<Expression>>, Loc<Identifier>),
     TypeCast(Box<Loc<Expression>>, Loc<TypeExpression>),
+    InvCtor {
+        inv_loc: Loc<()>,
+        callee: Loc<NameID>,
+        args: Loc<ArgumentList<Expression>>,
+        turbofish: Option<Loc<ArgumentList<TypeExpression>>>,
+    },
     MethodCall {
         target: Box<Loc<Expression>>,
         name: Loc<Identifier>,

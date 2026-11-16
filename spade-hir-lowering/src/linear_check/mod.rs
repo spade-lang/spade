@@ -190,6 +190,7 @@ fn visit_expression(
         | spade_hir::ExprKind::Match(_, _)
         | spade_hir::ExprKind::ConstTypeExpr(_)
         | spade_hir::ExprKind::Block(_)
+        | spade_hir::ExprKind::InvCtor { .. }
         | spade_hir::ExprKind::Call { .. }
         | spade_hir::ExprKind::If { .. }
         | spade_hir::ExprKind::TypeLevelIf { .. }
@@ -358,7 +359,13 @@ fn visit_expression(
                 linear_state.consume_expression(result, depth)?;
             }
         }
-        spade_hir::ExprKind::Call {
+        spade_hir::ExprKind::InvCtor {
+            inv_loc: _,
+            callee: _,
+            args: list,
+            turbofish: _,
+        }
+        | spade_hir::ExprKind::Call {
             kind: _,
             callee: _,
             args: list,

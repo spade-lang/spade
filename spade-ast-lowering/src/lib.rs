@@ -2690,6 +2690,62 @@ fn visit_expression_result(e: &ast::Expression, ctx: &mut Context) -> Result<hir
             ctx.safety = outside;
             res
         }
+        ast::Expression::InvCtor {
+            inv_loc,
+            callee,
+            args,
+            turbofish,
+        } => {
+            let (full_loc, args) = if let Some(a) = args {
+                let full_loc = ().between_locs(inv_loc, a);
+                let args = visit_argument_list(a, ctx)?.at_loc(a);
+
+                (full_loc, args)
+            } else {
+                let full_loc = ().between_locs(inv_loc, callee);
+                let args = hir::ArgumentList::empty().nowhere();
+
+                (full_loc, args)
+            };
+
+            let turbofish = turbofish
+                .as_ref()
+                .map(|t| visit_turbofish(t, ctx))
+                .transpose()?;
+
+            let (name_id, head) = ctx.symtab.lookup_unit(callee, true)?;
+
+            match ctx.item_list.executables.get(&name_id) {
+                Some(ExecutableItem::StructInstance) => Ok(hir::ExprKind::InvCtor {
+                    inv_loc: *inv_loc,
+                    callee: name_id.at_loc(callee),
+                    args,
+                    turbofish,
+                }),
+                Some(ExecutableItem::EnumInstance { .. }) => Err(Diagnostic::error(
+                    full_loc,
+                    "Inverted constructor used on non-struct item",
+                )
+                .primary_label("Attempted to construct an inverted enum variant")
+                .secondary_label(head, "Enum variant declared here")
+                .note("Only inverted structs can be constructed with `inv`")),
+                Some(ExecutableItem::Unit(_))
+                | Some(ExecutableItem::ExternUnit(_, _))
+                | Some(ExecutableItem::IntrinsicUnit(_, _)) => Err(Diagnostic::error(
+                    full_loc,
+                    "Inverted constructor used on non-struct item",
+                )
+                .primary_label("The target is a unit")
+                .secondary_label(head, "Unit declared here")
+                .note("Only inverted structs can be constructed with `inv`")),
+                None => {
+                    diag_bail!(
+                        callee,
+                        "Instantiating an item which is not known ({name_id})"
+                    )
+                }
+            }
+        }
         ast::Expression::Call {
             kind,
             callee,
@@ -3111,6 +3167,7 @@ fn inject_verilog_attrs(
         | ExprKind::FieldAccess(_, _)
         | ExprKind::Incomplete(_, _)
         | ExprKind::TypeCast(_, _)
+        | ExprKind::InvCtor { .. }
         | ExprKind::MethodCall { .. }
         | ExprKind::AssociatedCall { .. }
         | ExprKind::BinaryOperator(_, _, _)

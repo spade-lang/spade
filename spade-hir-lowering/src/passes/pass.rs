@@ -60,6 +60,16 @@ impl Passable for Loc<Expression> {
             ExprKind::TupleIndex(lhs, _) => subnodes!(lhs),
             ExprKind::FieldAccess(lhs, _) => subnodes!(lhs),
             ExprKind::TypeCast(lhs, _) => subnodes!(lhs),
+            ExprKind::InvCtor {
+                inv_loc: _,
+                callee: _,
+                args,
+                turbofish: _,
+            } => {
+                for arg in args.expressions_mut() {
+                    arg.apply(pass)?;
+                }
+            }
             ExprKind::MethodCall {
                 target: self_,
                 name: _,

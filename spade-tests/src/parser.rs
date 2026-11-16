@@ -1259,3 +1259,21 @@ snapshot_error! {
         }
     "
 }
+
+snapshot_error! {
+    inv_ctor_requires_path,
+    "
+        fn test() -> inv S {
+            inv ();
+        }
+    "
+}
+
+snapshot_error! {
+    inv_ctor_rejects_macro_path,
+    "
+        fn test() -> inv S {
+            inv mac!();
+        }
+    "
+}

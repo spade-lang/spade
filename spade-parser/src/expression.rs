@@ -356,8 +356,10 @@ impl<'a> Parser<'a> {
             unsafe_expr
         } else if let Some(const_expr) = self.const_block()? {
             const_expr
-        } else if let Some((path, is_macro, turbofish)) = self.path_with_turbofish()? {
-            if is_macro {
+        } else if let Some(inv_ctor) = self.inv_constructor(braces)? {
+            inv_ctor
+        } else if let Some((path, macro_loc, turbofish)) = self.path_with_turbofish()? {
+            if let Some(loc) = &macro_loc {
                 let opening_token = self.peek()?;
                 let closing_delimiter = match opening_token.kind {
                     TokenKind::OpenBrace => TokenKind::CloseBrace,
@@ -379,7 +381,7 @@ impl<'a> Parser<'a> {
                 let end_loc = tokens.loc();
 
                 Expression::MacroCall {
-                    callee: path.clone(),
+                    callee: path.inner.clone().between_locs(&path, loc),
                     tokens: tokens.inner,
                     parse_ctx: self.parse_ctx.clone(),
                 }

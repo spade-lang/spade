@@ -167,11 +167,17 @@ impl<'a> QueryCache {
                 self.visit_expression(target);
                 self.visit_arg_list(args)
             }
-            crate::ExprKind::Call {
+            crate::ExprKind::InvCtor {
+                inv_loc: _,
+                callee,
+                args,
+                turbofish: _,
+            }
+            | crate::ExprKind::Call {
                 kind: _,
                 callee,
                 args,
-                turbofish: _turbofish,
+                turbofish: _,
                 safety: _,
                 verilog_attr_groups: _,
             } => {

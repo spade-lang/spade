@@ -746,6 +746,12 @@ impl PipelineAvailability for Expression {
                     Ok(None)
                 }
             }
+            ExprKind::InvCtor {
+                inv_loc: _,
+                callee: _,
+                args,
+                turbofish: _,
+            } => try_compute_availability(&args.expressions().to_vec(), ctx),
             ExprKind::Call { kind, args, .. } => {
                 // FIXME: Re-add this check to allow nested pipelines
                 let arg_availability = try_compute_availability(&args.expressions().to_vec(), ctx)?;

@@ -1,0 +1,22 @@
+---
+source: spade-tests/src/ast_lowering.rs
+---
+enum E {
+    X { inner: inv bool },
+}
+
+fn test() -> inv E {
+    inv E::X(false)
+}
+
+
+error: Inverted constructor used on non-struct item
+  ┌─ testinput:6:5
+  │
+2 │     X { inner: inv bool },
+  │     - Enum variant declared here
+  ·
+6 │     inv E::X(false)
+  │     ^^^^^^^^^^^^^^^ Attempted to construct an inverted enum variant
+  │
+  = note: Only inverted structs can be constructed with `inv`

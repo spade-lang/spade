@@ -404,6 +404,12 @@ pub enum Expression {
         args: Loc<Vec<Loc<Pattern>>>,
         body: Box<Loc<Block>>,
     },
+    InvCtor {
+        inv_loc: Loc<()>,
+        callee: Loc<Path>,
+        args: Option<Loc<ArgumentList>>,
+        turbofish: Option<Loc<TurbofishInner>>,
+    },
     /// A call to a standalone or associated function, will be differentiated in ast lowering.
     Call {
         kind: CallKind,
@@ -530,6 +536,7 @@ impl Expression {
             Expression::Match { if_let: false, .. } => "match",
             Expression::Match { if_let: true, .. } => "if let",
             Expression::Lambda { .. } => "lambda",
+            Expression::InvCtor { .. } => "inv constructor",
             Expression::Call { .. } => "call",
             Expression::MethodCall { .. } => "method call",
             Expression::MacroCall { .. } => "macro call",

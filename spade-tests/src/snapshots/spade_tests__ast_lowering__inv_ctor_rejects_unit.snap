@@ -1,0 +1,20 @@
+---
+source: spade-tests/src/ast_lowering.rs
+---
+fn example() {}
+
+fn test() {
+    inv example(false);
+}
+
+
+error: Inverted constructor used on non-struct item
+  ┌─ testinput:4:5
+  │
+1 │ fn example() {}
+  │ --------------- Unit declared here
+  ·
+4 │     inv example(false);
+  │     ^^^^^^^^^^^^^^^^^^ The target is a unit
+  │
+  = note: Only inverted structs can be constructed with `inv`
