@@ -1,0 +1,194 @@
+//! Representing (Ready, Valid, Data) interfaces.
+//!
+//! The `Rv` type represents an interface between a producer and a consumer. In hardware terms, it
+//! is used to represent a (ready, valid, data) interface.
+//!
+//! Producers are hardware components that may or may not have data to provide. In other words,
+//! their data wires may be _valid_ or not. At the other end, consumers may be able to process data.
+//! In other words, they may be _ready_ to process new data or not. A transaction occurs only when
+//! both the producer has valid data and the consumer is ready.
+//!
+//! Producer data and its validness are coupled with the `Option` type for the `data` field of the
+//! interface. Consumer readiness is exposed via the `is_ready` boolean signal. The type is
+//! described from the perspective of a producer returning it or a consumer accepting it as
+//! parameter, so data flows outward and readiness flows inward.
+
+pub use core::rv::Rv;
+
+impl<T> Rv<T> {
+    /// Returns `true` if there is valid data present, otherwise return `false`.
+    ///
+    /// # Examples
+    ///
+    /// ```spade
+    /// let some_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: Some(4u8),
+    /// };
+    ///
+    /// let none_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: None as Option<uint<8>>,
+    /// };
+    ///
+    /// set some_rv.is_ready = true;
+    /// set none_rv.is_ready = true;
+    ///
+    /// assert some_rv.is_valid() == true;
+    /// assert none_rv.is_valid() == false;
+    /// ```
+    fn is_valid(&self) -> bool {
+        self.data.is_some()
+    }
+
+    /// Sets readiness to `is_ready` and returns data from upstream.
+    ///
+    /// # Examples
+    ///
+    /// ```spade
+    /// let is_ready = port();
+    ///
+    /// let rv = Rv {
+    ///     is_ready: is_ready.1,
+    ///     data: Some(4u8),
+    /// };
+    ///
+    /// let data = rv.with_ready(false);
+    ///
+    /// assert is_ready.0 == false;
+    /// assert data == None;
+    /// ```
+    pub fn with_ready(self, is_ready: bool) -> Option<T> {
+        set self.is_ready = is_ready;
+        if is_ready { self.data } else { None }
+    }
+
+    /// Set `is_ready` to `false` and ignore the result.
+    pub fn seal_busy(self) {
+        set self.is_ready = false;
+    }
+
+    /// Set `is_ready` to `true` and ignore the result.
+    pub fn seal_ready(self) {
+        set self.is_ready = true;
+    }
+
+    /// Transforms the contained value using the provided function.
+    ///
+    /// # Examples
+    ///
+    /// ```spade
+    /// let some_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: Some(4u8),
+    /// };
+    ///
+    /// let none_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: None as Option<uint<8>>,
+    /// };
+    ///
+    /// assert some_rv.map(fn |x| x +. 1).with_ready(true) == Some(5u8);
+    /// assert none_rv.map(fn |x| x +. 1).with_ready(true) == None;
+    /// ```
+    pub fn map<O>(self, f: impl Fn(T) -> O) -> Rv<O> {
+        Rv {
+            data: self.data.map(f),
+            is_ready: self.is_ready,
+        }
+    }
+
+    /// Maps upstream data to a new option value if present, otherwise keeps it as `None`.
+    ///
+    /// # Examples
+    ///
+    /// ```spade
+    /// let f = fn |x| if x > 10u8 { Some(x +. 8) } else { None };
+    ///
+    /// let some_1_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: Some(8u8),
+    /// };
+    ///
+    /// let some_2_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: Some(12u8),
+    /// };
+    ///
+    /// let none_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: None as Option<uint<8>>,
+    /// };
+    ///
+    /// assert some_1_rv.and_then(f).with_ready(true) == None;
+    /// assert some_2_rv.and_then(f).with_ready(true) == Some(20);
+    /// assert none_rv.and_then(f).with_ready(true) == None;
+    /// ```
+    pub fn and_then<O>(self, f: impl Fn(T) -> Option<O>) -> Rv<O> {
+        Rv {
+            data: self.data.and_then(f),
+            is_ready: self.is_ready,
+        }
+    }
+
+    /// Combines the ready/valid interface with another one, giving the latter lower priority when
+    /// transacting.
+    ///
+    /// The result exposes valid data when either input is valid. Each input readiness is set to
+    /// what comes from the result readiness port while respecting priorities.
+    pub fn append_lower_priority(self, other: Rv<T>) -> Rv<T> {
+        let self_takes = self.data.is_some();
+        let is_ready = port();
+        set self.is_ready = is_ready.0;
+        set other.is_ready = !self_takes && is_ready.0;
+
+        Rv {
+            data: if self_takes { self.data } else { other.data },
+            is_ready: is_ready.1,
+        }
+    }
+
+    /// Combines the ready/valid interface with another one, giving the latter higher priority when
+    /// transacting.
+    ///
+    /// The result exposes valid data when either input is valid. Each input readiness is set to
+    /// what comes from the result readiness port while respecting priorities.
+    #[inline]
+    pub fn append_higher_priority(self, other: Rv<T>) -> Rv<T> {
+        other.append_lower_priority(self)
+    }
+
+    /// Propagate data only if `gate` is `true`, otherwise override it to `None`.
+    ///
+    /// # Examples
+    ///
+    /// ```spade
+    /// let some_1_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: Some(4u8),
+    /// };
+    ///
+    /// let some_2_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: Some(4u8),
+    /// };
+    ///
+    /// let none_rv = Rv {
+    ///     is_ready: unused(),
+    ///     data: None as Option<uint<8>>,
+    /// };
+    ///
+    /// assert some_1_rv.gate(true).with_ready(true) == Some(4);
+    /// assert some_2_rv.gate(false).with_ready(true) == None;
+    /// assert none_rv.gate(true).with_ready(true) == None;
+    /// ```
+    pub fn gate(self, gate: bool) -> Rv<T> {
+        let is_ready = port();
+        set self.is_ready = gate && is_ready.0;
+
+        Rv {
+            data: if gate { self.data } else { None },
+            is_ready: is_ready.1,
+        }
+    }
+}

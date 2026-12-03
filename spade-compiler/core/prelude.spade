@@ -18,4 +18,6 @@ use core::option::Option::{None, Some};
 
 use core::ports::port;
 
+use core::rv::Rv;
+
 use core::undef::undef;

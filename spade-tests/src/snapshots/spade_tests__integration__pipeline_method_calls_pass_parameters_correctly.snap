@@ -2,18 +2,18 @@
 source: spade-tests/src/integration.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \test ((clk, clk_n183, bool)) -> () {
+entity \test ((clk, clk_n187, bool)) -> () {
 	const e8: uint<8> = 2
 	let e7: {x: uint<8>} = ConstructTuple(e8)
 	const e10: uint<16> = 3
-	let e6: () = Instance(\impl#0::a )(e7, clk_n183, e10)
+	let e6: () = Instance(\impl#0::a )(e7, clk_n187, e10)
 } => e6
-entity \impl#0::a ((self, self_n180, {x: uint<8>}), (clk, clk_n181, bool), (val, val_n182, uint<16>)) -> () {
-	reg(clk_n181) s1_self_n916: {x: uint<8>} = self_n180
-	reg(clk_n181) s1_val_n917: uint<16> = val_n182
-	reg(clk_n181) s2_self_n918: {x: uint<8>} = s1_self_n916
-	reg(clk_n181) s2_val_n919: uint<16> = s1_val_n917
-	reg(clk_n181) s3_self_n920: {x: uint<8>} = s2_self_n918
-	reg(clk_n181) s3_val_n921: uint<16> = s2_val_n919
+entity \impl#0::a ((self, self_n184, {x: uint<8>}), (clk, clk_n185, bool), (val, val_n186, uint<16>)) -> () {
+	reg(clk_n185) s1_self_n921: {x: uint<8>} = self_n184
+	reg(clk_n185) s1_val_n922: uint<16> = val_n186
+	reg(clk_n185) s2_self_n923: {x: uint<8>} = s1_self_n921
+	reg(clk_n185) s2_val_n924: uint<16> = s1_val_n922
+	reg(clk_n185) s3_self_n925: {x: uint<8>} = s2_self_n923
+	reg(clk_n185) s3_val_n926: uint<16> = s2_val_n924
 	let e3: () = Nop()
 } => e3

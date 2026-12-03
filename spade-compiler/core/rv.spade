@@ -1,0 +1,24 @@
+//! Representing (Ready, Valid, Data) interfaces.
+//!
+//! The `Rv` type represents an interface between a producer and a consumer. In hardware terms, it
+//! is used to represent a (ready, valid, data) interface.
+//!
+//! Producers are hardware components that may or may not have data to provide. In other words,
+//! their data wires may be _valid_ or not. At the other end, consumers may be able to process data.
+//! In other words, they may be _ready_ to process new data or not. A transaction occurs only when
+//! both the producer has valid data and the consumer is ready.
+//!
+//! Producer data and its validness are coupled with the `Option` type for the `data` field of the
+//! interface. Consumer readiness is exposed via the `is_ready` boolean signal. The type is
+//! described from the perspective of a producer returning it or a consumer accepting it as
+//! parameter, so data flows outward and readiness flows inward.
+
+/// A stream of data with ready/valid handshaking.
+///
+/// Logically, you can view this as a sequence of _transactions_ over time where a transaction only
+/// happens when both the sender is sending valid data, and when the receiver is ready. That is,
+/// when `data` is `Some` and `is_ready` is true.
+pub struct Rv<T> {
+    is_ready: inv bool,
+    data: Option<T>,
+}

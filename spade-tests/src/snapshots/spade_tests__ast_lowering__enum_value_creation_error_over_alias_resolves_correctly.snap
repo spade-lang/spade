@@ -14,9 +14,9 @@ error: Expected Same to be a value
  4 │     Same
    │     ^^^^ Expected a value
    │
-   ┌─ <compiler dir>/core/option.spade:39:5
+   ┌─ <compiler dir>/core/option.spade:38:5
    │
-39 │     Some { value: T },
+38 │     Some { value: T },
    │     ---- Same is a enum variant
    │
    = Consider specifying the arguments to the variant

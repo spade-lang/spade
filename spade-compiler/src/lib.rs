@@ -873,6 +873,7 @@ pub fn core_files() -> Vec<(ModuleNamespace, String, String)> {
         (["core"], ["core", "ops"], "../core/ops.spade"),
         (["core"], ["core", "option"], "../core/option.spade"),
         (["core"], ["core", "ports"], "../core/ports.spade"),
+        (["core"], ["core", "rv"], "../core/rv.spade"),
         (["core"], ["core", "undef"], "../core/undef.spade")
     }
 }
@@ -895,6 +896,7 @@ pub fn stdlib_files() -> Vec<(ModuleNamespace, String, String)> {
         (["std"], ["std", "ops"], "../stdlib/ops.spade"),
         (["std"], ["std", "option"], "../stdlib/option.spade"),
         (["std"], ["std", "result"], "../stdlib/result.spade"),
+        (["std"], ["std", "rv"], "../stdlib/rv.spade"),
         (["std"], ["std", "undef"], "../stdlib/undef.spade"),
     }
 }

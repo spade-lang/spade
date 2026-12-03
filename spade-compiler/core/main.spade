@@ -5,4 +5,5 @@ pub mod mem;
 pub mod ops;
 pub mod option;
 pub mod ports;
+pub mod rv;
 pub mod undef;

@@ -2,6 +2,6 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \main ((clk_in, clk_in_n177, bool), (clk_out, clk_out_n178, inv (bool))) -> () {
-	let e3: () = Instance(\foo )(clk_in_n177, clk_out_n178)
+entity \main ((clk_in, clk_in_n181, bool), (clk_out, clk_out_n182, inv (bool))) -> () {
+	let e3: () = Instance(\foo )(clk_in_n181, clk_out_n182)
 } => e3

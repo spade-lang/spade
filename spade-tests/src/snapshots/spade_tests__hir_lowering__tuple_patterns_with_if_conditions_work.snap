@@ -2,11 +2,11 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \uwu ((e, e_n176, (int<16>, bool))) -> bool {
+entity \uwu ((e, e_n180, (int<16>, bool))) -> bool {
 	let e919: (int<16>, bool) = Nop()
 	let e6: (int<16>, bool) = Alias(e919)
 	let e4: int<16> = IndexTuple(0)(e919)
-	let b_n177: bool = IndexTuple(1)(e919)
+	let b_n181: bool = IndexTuple(1)(e919)
 	const e8: int<7> = 6
 	const e9: int<7> = 8
 	let e939: bool = Eq(e8, e9)
@@ -19,7 +19,7 @@ entity \uwu ((e, e_n176, (int<16>, bool))) -> bool {
 	let e925: bool = LogicalAnd(e924, e7)
 	let e926: (int<16>, bool) = Nop()
 	let e13: (int<16>, bool) = Alias(e926)
-	let x_n178: int<16> = IndexTuple(0)(e926)
+	let x_n182: int<16> = IndexTuple(0)(e926)
 	let e12: bool = IndexTuple(1)(e926)
 	const e15: int<7> = 0
 	const e16: int<7> = 1
@@ -31,8 +31,8 @@ entity \uwu ((e, e_n176, (int<16>, bool))) -> bool {
 	let e931: bool = LogicalAnd(e930, e14)
 	const e17: bool = true
 	let e932: (int<16>, bool) = Nop()
-	let __n179: (int<16>, bool) = Alias(e932)
+	let __n183: (int<16>, bool) = Alias(e932)
 	const e933: bool = true
 	const e19: bool = false
-	let e2: bool = Match(e_n176, e919, e925, b_n177, e926, e931, e17, e932, e933, e19)
+	let e2: bool = Match(e_n180, e919, e925, b_n181, e926, e931, e17, e932, e933, e19)
 } => e2
