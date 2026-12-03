@@ -9,9 +9,6 @@ rust-version.workspace = true
 
 [dependencies]
 vcd = "0.6.1"
-color-eyre.workspace = true
-clap.workspace = true
-ron.workspace = true
 rustc-hash.workspace = true
 num.workspace = true
 itertools.workspace = true
@@ -21,7 +18,8 @@ spade-types = {path = "../spade-types"}
 spade-typeinference = {path = "../spade-typeinference"}
 spade-hir-lowering = {path = "../spade-hir-lowering"}
 spade-common = {path = "../spade-common"}
-spade-lang = {path = "../spade-compiler"}
+
+[dev-dependencies]
 spade-ast = {path = "../spade-ast"}
 
 [lints]

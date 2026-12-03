@@ -3187,17 +3187,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde_stacker"
-version = "0.1.14"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d4936375d50c4be7eff22293a9344f8e46f323ed2b3c243e52f89138d9bb0f4a"
-dependencies = [
- "serde",
- "serde_core",
- "stacker",
-]
-
-[[package]]
 name = "serde_urlencoded"
 version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3421,7 +3410,6 @@ dependencies = [
  "spade-common",
  "spade-diagnostics",
  "spade-types",
- "tap",
  "tracing",
 ]
 
@@ -3648,7 +3636,6 @@ dependencies = [
  "ron 0.12.2",
  "rustc-hash",
  "serde",
- "serde_stacker",
  "spade-codespan",
  "spade-common",
  "spade-hir",
@@ -4548,16 +4535,12 @@ checksum = "84a5ed196124bf3bb32418e5f79cd7548a455500bba37e094f7ef4cfe91161fc"
 name = "vcd-translate"
 version = "0.1.0"
 dependencies = [
- "clap",
- "color-eyre",
  "itertools",
  "num",
- "ron 0.12.2",
  "rustc-hash",
  "spade-ast",
  "spade-common",
  "spade-hir-lowering",
- "spade-lang",
  "spade-mir",
  "spade-typeinference",
  "spade-types",
