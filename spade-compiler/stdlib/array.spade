@@ -240,6 +240,46 @@ impl<T, #uint N> [T; N] {
         }
     }
 
+    /// Builds a new array by applying an entity to each element of the input array.
+    ///
+    /// Like `map` but with an entity instead of a function, allowing each element to have
+    /// state.
+    pub entity emap<F, O>(self, clk: clock, f: F) -> [O; N]
+        where F: Entity(T) -> O
+    {
+        gen if N == 0 {
+            []
+        }
+        else if N == 1 {
+            [f.inst call(clk, (self[0], ))]
+        } else {
+            let (left, right) = self.split_at::<{N/2}>();
+            left.inst emap(clk, f).concat(right.inst emap(clk, f))
+        }
+    }
+
+    /// Add an index to each element of the array.
+    ///
+    /// Creates a new array from the elements of `self` where the elements also
+    /// have their index in the array. I.e. the new array will be
+    /// ```
+    /// [(0, self[0]), (1, self[1]), ...]
+    /// ```
+    ///
+    /// # Examples
+    ///
+    /// ```spade
+    /// let array = [true, false, false];
+    /// assert array.enumerate() == [(0, true), (1, false), (2, false)];
+    /// ```
+    pub fn enumerate<#uint NSize>(self) -> [(uint<NSize>, T); N]
+    where NSize: {uint::bits_for(N-1)}
+    {
+        self.enumerate_impl::<NSize, 0>()
+    }
+    
+    
+
     /// Creates a new array with `item` added at the end of the original array
     ///
     /// # Examples
@@ -534,6 +574,28 @@ impl<T, #uint N> inv [T; N] {
     }
 }
 
+impl<T, #uint N> [T; N]
+where T: PartialEq {
+    /// Check if an array contains a specific value
+    ///
+    /// # Examples
+    ///
+    /// ```spade
+    /// assert [1u8,2,3].contains(1);
+    /// assert ![1u8,2,3].contains(4);
+    /// ```
+    pub fn contains(self, needle: T) -> bool {
+        gen match N {
+            0 => false,
+            1 => self[0] == needle,
+            _ => {
+                let (l, r) = self.split_at::<{N/2}>();
+                l.contains(needle) || r.contains(needle)
+            },
+        }
+    }
+}
+
 impl<T, #uint N, #uint M> [[T; M]; N] {
     /// Turns an array of arrays into a single array containing the same elements in the same order.
     ///
@@ -612,3 +674,22 @@ impl<T: Default, #uint N> Default for [T; N] {
         [T::default(); N]
     }
 }
+
+// Internal helpers
+impl<T, #uint N> [T; N] {
+    /// Helper function for `enumerate`
+    fn enumerate_impl<#uint NSize, #uint Left>(self) -> [(uint<NSize>, T); N] {
+        gen if N == 0 {
+            []
+        } else if N == 1 {
+            [(Left, self[0])]
+        } else {
+            let (left, right) = self.split_at::<{N/2}>();
+            left
+                .enumerate_impl::<NSize, {Left}>()
+                .concat(right.enumerate_impl::<NSize, {Left + N/2}>())
+        }
+    }
+}
+
+
