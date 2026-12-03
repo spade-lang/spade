@@ -92,6 +92,25 @@ impl<T> Option<T> {
         }
     }
 
+    /// Returns `self` if it is `Some`, otherwise `other`
+    ///
+    /// # Examples
+    /// 
+    /// ```spade
+    /// assert Some(8u8).or_else(Some(5u8)) == Some(8);
+    /// assert None.or_else(Some(5u8)) == Some(5);
+    /// assert Some(8u8).or_else(None) == Some(8);
+    /// assert None.or_else(None as Option<uint<8>>) == None;
+    /// ```
+    pub fn or_else(self, other: Option<T>) -> Option<T> {
+        match self {
+            None => other,
+            _ => self,
+        }
+    }
+
+    
+
 
     /// Transforms the contained value using the provided function.
     ///
@@ -130,6 +149,22 @@ impl<T> Option<T> {
             Some(_) => Some(output),
             None => None
         }
+    }
+
+    /// Folds a function over the data to produce a new value that depends on all previous values.
+    ///
+    /// Internally, this holds an "accumulated" value that starts at `first` on reset. Every
+    /// clock cycle where `self` is `Some`, the function `f` is applied to the current accumulated value
+    /// and the new input to produce a new accumulated value
+    pub entity fold<F, Acc>(self, clk: clock, rst: bool, first: Acc, f: F) -> Option<Acc>
+    where F: Fn(Acc, T) -> Acc {
+        decl acc;
+        let next = match self {
+            Some(val) => f.call((acc, val)),
+            None => acc,
+        };
+        reg(clk) acc reset(rst: first) = next;
+        if self.is_some() {Some(next)} else {None}
     }
 
     /// Returns `None` if the option value is `None`, otherwise maps its content to a new option
@@ -215,6 +250,18 @@ impl<T> Option<T> {
         } else {
             None
         }
+    }
+
+    /// Store the last value that was seen
+    /// 
+    /// Returns Some(x) where `x` is the last Some value seen,
+    /// and `None` if there have been no Some values yet
+    pub entity keep_last(self, clk: clock, rst: bool) -> Option<T> {
+        reg(clk) value reset(rst: None) = match self {
+            Some(new) => Some(new),
+            None => value,
+        };
+        value
     }
 }
 
