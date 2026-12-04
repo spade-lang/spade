@@ -153,7 +153,9 @@ pub fn visit_statement(
             None => {}
         },
         Statement::Label(_) => {}
-        Statement::Assert(_) => {}
+        Statement::Assert(expr) => {
+            visit_expression(expr, linear_state, depth, ctx)?;
+        }
     }
     Ok(())
 }
