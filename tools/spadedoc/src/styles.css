@@ -208,6 +208,22 @@ main > .deprecation {
     left: -4px;
 }
 
+
+/* We can't configure inline SVG with CSS here, so we'll do a bit of a hack to
+make the details before element have the right color */
+:root {
+    --details-before-closed: url('data:image/svg+xml,<svg width="16" height="16" viewBox="0 0 12 12" \ enable-background="new 0 0 12 12" xmlns="http://www.w3.org/2000/svg">\ <path d="M4,2l4,4l-4,4" stroke="black" fill="none" stroke-width="1px"/></svg>');
+    --details-before-opened: url('data:image/svg+xml,<svg width="16" height="16" viewBox="0 0 12 12" \ enable-background="new 0 0 12 12" xmlns="http://www.w3.org/2000/svg">\ <path d="M2,4l4,4l4,-4" stroke="black" fill="none" stroke-width="1px"/></svg>');
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --details-before-closed: url('data:image/svg+xml,<svg width="16" height="16" viewBox="0 0 12 12" \ enable-background="new 0 0 12 12" xmlns="http://www.w3.org/2000/svg">\ <path d="M4,2l4,4l-4,4" stroke="white" fill="none" stroke-width="1px"/></svg>');
+        --details-before-opened: url('data:image/svg+xml,<svg width="16" height="16" viewBox="0 0 12 12" \ enable-background="new 0 0 12 12" xmlns="http://www.w3.org/2000/svg">\ <path d="M2,4l4,4l4,-4" stroke="white" fill="none" stroke-width="1px"/></svg>');
+    }
+}
+
+
 /* These are taken straight from rustdoc */
 details > summary::before {
     content: "";
@@ -217,14 +233,14 @@ details > summary::before {
     display: inline-block;
     position: absolute;
     left: -1em;
-    background: url('data:image/svg+xml,<svg width="16" height="16" viewBox="0 0 12 12" \ enable-background="new 0 0 12 12" xmlns="http://www.w3.org/2000/svg">\ <path d="M4,2l4,4l-4,4" stroke="black" fill="none" stroke-width="1px"/></svg>');
+    background: var(--details-before-closed);
 }
 details[open] > summary.hidden-open-summary > span {
     display: none;
 }
 
 details[open] > summary::before {
-    background: url('data:image/svg+xml,<svg width="16" height="16" viewBox="0 0 12 12" \ enable-background="new 0 0 12 12" xmlns="http://www.w3.org/2000/svg">\ <path d="M2,4l4,4l4,-4" stroke="black" fill="none" stroke-width="1px"/></svg>');
+    background: var(--details-before-opened);
 }
 
 .main_desc {
