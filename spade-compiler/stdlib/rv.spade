@@ -53,12 +53,12 @@ impl<T> Rv<T> {
     ///     data: Some(4u8),
     /// };
     ///
-    /// let data = rv.with_ready(false);
+    /// let data = rv.with_readiness(false);
     ///
     /// assert is_ready.0 == false;
     /// assert data == None;
     /// ```
-    pub fn with_ready(self, is_ready: bool) -> Option<T> {
+    pub fn with_readiness(self, is_ready: bool) -> Option<T> {
         set self.is_ready = is_ready;
         if is_ready { self.data } else { None }
     }
@@ -88,8 +88,8 @@ impl<T> Rv<T> {
     ///     data: None as Option<uint<8>>,
     /// };
     ///
-    /// assert some_rv.map(fn |x| x +. 1).with_ready(true) == Some(5u8);
-    /// assert none_rv.map(fn |x| x +. 1).with_ready(true) == None;
+    /// assert some_rv.map(fn |x| x +. 1).with_readiness(true) == Some(5u8);
+    /// assert none_rv.map(fn |x| x +. 1).with_readiness(true) == None;
     /// ```
     pub fn map<O>(self, f: impl Fn(T) -> O) -> Rv<O> {
         Rv {
@@ -120,9 +120,9 @@ impl<T> Rv<T> {
     ///     data: None as Option<uint<8>>,
     /// };
     ///
-    /// assert some_1_rv.and_then(f).with_ready(true) == None;
-    /// assert some_2_rv.and_then(f).with_ready(true) == Some(20);
-    /// assert none_rv.and_then(f).with_ready(true) == None;
+    /// assert some_1_rv.and_then(f).with_readiness(true) == None;
+    /// assert some_2_rv.and_then(f).with_readiness(true) == Some(20);
+    /// assert none_rv.and_then(f).with_readiness(true) == None;
     /// ```
     pub fn and_then<O>(self, f: impl Fn(T) -> Option<O>) -> Rv<O> {
         Rv {
@@ -178,9 +178,9 @@ impl<T> Rv<T> {
     ///     data: None as Option<uint<8>>,
     /// };
     ///
-    /// assert some_1_rv.gate(true).with_ready(true) == Some(4);
-    /// assert some_2_rv.gate(false).with_ready(true) == None;
-    /// assert none_rv.gate(true).with_ready(true) == None;
+    /// assert some_1_rv.gate(true).with_readiness(true) == Some(4);
+    /// assert some_2_rv.gate(false).with_readiness(true) == None;
+    /// assert none_rv.gate(true).with_readiness(true) == None;
     /// ```
     pub fn gate(self, gate: bool) -> Rv<T> {
         let is_ready = port();
