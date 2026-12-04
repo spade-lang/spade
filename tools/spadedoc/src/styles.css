@@ -10,6 +10,9 @@
     --color-type-alias: rgb(173, 55, 138);
     --color-trait: rgb(110, 79, 201);
 
+    --separator-line-color: #aaa;
+    
+
     --code-background: #f5f5f5;
 
     --hint-bg: #fff8a7;
@@ -17,6 +20,7 @@
 
     --heading-like-weight: 600;
     --font-code: "Source Code Pro",monospace;
+
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,6 +40,9 @@
         --color-primitive: rgb(255, 160, 165);
         --color-type-alias: rgb(255, 160, 165);
         --color-trait: rgb(57, 175, 215);
+
+        --separator-line-color: #666;
+        
 
         --hint-bg: #1a1f5b;
         --deprecated-text: #e7e7e7;
@@ -84,11 +91,11 @@ main {
 
 h2 {
     padding-bottom: 0.3em;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--separator-line-color);
 }
 
 h3 {
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--separator-line-color);
 }
 
 :target {
@@ -126,6 +133,8 @@ h3 {
 }
 
 .impl-items > * {
+    border-top: 1pt solid var(--separator-line-color);
+    padding-top: 0.5em;
     margin-top: 0.5em;
     margin-bottom: 1em;
 }
