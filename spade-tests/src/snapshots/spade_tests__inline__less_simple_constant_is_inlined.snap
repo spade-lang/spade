@@ -3,7 +3,7 @@ source: spade-tests/src/inline.rs
 expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | format! (\"{item}\")), \"\\n\")"
 ---
 entity \test () -> uint<8> {
-	const e907: uint<8> = 0
-	let x_n916: uint<8> = Alias(e907)
-	let e6: uint<8> = Alias(x_n916)
+	const e1007: uint<8> = 0
+	let x_n966: uint<8> = Alias(e1007)
+	let e6: uint<8> = Alias(x_n966)
 } => e6

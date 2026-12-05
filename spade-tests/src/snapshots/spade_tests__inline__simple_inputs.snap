@@ -4,7 +4,7 @@ expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | for
 ---
 entity \test () -> uint<9> {
 	const e7: uint<8> = 1
-	const e910: uint<8> = 2
-	let e909: uint<9> = UnsignedAdd(e7, e910)
-	let e6: uint<9> = Alias(e909)
+	const e1010: uint<8> = 2
+	let e1009: uint<9> = UnsignedAdd(e7, e1010)
+	let e6: uint<9> = Alias(e1009)
 } => e6

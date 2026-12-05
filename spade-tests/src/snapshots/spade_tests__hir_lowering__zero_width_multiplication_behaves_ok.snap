@@ -47,7 +47,7 @@ error: Operator + does not support zero size operands
   │             │    
   │             Zero size operand
 
-error: Operator << does not support zero size operands
+error: Operator >> does not support zero size operands
    ┌─ testinput:19:13
    │
 19 │     let _ = 0u0 >> 0;

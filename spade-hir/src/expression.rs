@@ -32,8 +32,8 @@ impl std::fmt::Display for BinaryOperator {
             BinaryOperator::Mul => write!(f, "*"),
             BinaryOperator::Div => write!(f, "/"),
             BinaryOperator::Mod => write!(f, "%"),
-            BinaryOperator::LeftShift => write!(f, ">>"),
-            BinaryOperator::RightShift => write!(f, "<<"),
+            BinaryOperator::LeftShift => write!(f, "<<"),
+            BinaryOperator::RightShift => write!(f, ">>"),
         }
     }
 }

@@ -506,6 +506,8 @@ impl Generator {
                     BinaryOperator::LogicalXor => fwrite!(b, " ^ "),
                     BinaryOperator::LeftShift => fwrite!(b, " &lt;&lt; "),
                     BinaryOperator::RightShift => fwrite!(b, " &gt;&gt; "),
+                    BinaryOperator::LeftRotate => fwrite!(b, " &lt;&gt;&lt; "),
+                    BinaryOperator::RightRotate => fwrite!(b, " &gt;&lt;&gt; "),
                     BinaryOperator::ArithmeticRightShift => fwrite!(b, " &gt;&gt;&gt; "),
                     BinaryOperator::BitwiseAnd => fwrite!(b, " &amp;&amp; "),
                     BinaryOperator::BitwiseOr => fwrite!(b, " || "),

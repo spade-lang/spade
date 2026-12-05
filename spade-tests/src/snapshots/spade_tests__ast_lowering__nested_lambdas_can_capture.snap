@@ -4,30 +4,30 @@ expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
 entity \test () -> () {
 	const e2: uint<8> = 0
-	let x_n180: uint<8> = Alias(e2)
-	let e5: {x: uint<8>} = ConstructTuple(x_n180)
+	let x_n186: uint<8> = Alias(e2)
+	let e5: {x: uint<8>} = ConstructTuple(x_n186)
 	let e22: () = ConstructTuple()
-	let e4: () = Instance(\impl#1::call[950] )(e5, e22)
-	let l2_n206: () = Alias(e4)
+	let e4: () = Instance(\impl#1::call[1000] )(e5, e22)
+	let l2_n212: () = Alias(e4)
 	let e1: () = Nop()
 } => e1
-entity \impl#0::call[951] ((self, self_n193, {x: uint<8>, z: uint<8>}), (args, args_n194, ())) -> () {
-	let e931: uint<8> = IndexTuple(0)(self_n193)
-	let x_n180: uint<8> = Alias(e931)
-	let e934: uint<8> = IndexTuple(1)(self_n193)
-	let z_n181: uint<8> = Alias(e934)
-	let e10: (uint<8>, uint<8>) = ConstructTuple(x_n180, z_n181)
-	let y_n182: (uint<8>, uint<8>) = Alias(e10)
+entity \impl#0::call[1001] ((self, self_n199, {x: uint<8>, z: uint<8>}), (args, args_n200, ())) -> () {
+	let e1031: uint<8> = IndexTuple(0)(self_n199)
+	let x_n186: uint<8> = Alias(e1031)
+	let e1034: uint<8> = IndexTuple(1)(self_n199)
+	let z_n187: uint<8> = Alias(e1034)
+	let e10: (uint<8>, uint<8>) = ConstructTuple(x_n186, z_n187)
+	let y_n188: (uint<8>, uint<8>) = Alias(e10)
 	let e14: () = Nop()
 } => e14
-entity \impl#1::call[950] ((self, self_n204, {x: uint<8>}), (args, args_n205, ())) -> () {
-	let e928: uint<8> = IndexTuple(0)(self_n204)
-	let x_n180: uint<8> = Alias(e928)
+entity \impl#1::call[1000] ((self, self_n210, {x: uint<8>}), (args, args_n211, ())) -> () {
+	let e1028: uint<8> = IndexTuple(0)(self_n210)
+	let x_n186: uint<8> = Alias(e1028)
 	const e6: uint<8> = 0
-	let z_n181: uint<8> = Alias(e6)
-	let e9: {x: uint<8>, z: uint<8>} = ConstructTuple(x_n180, z_n181)
+	let z_n187: uint<8> = Alias(e6)
+	let e9: {x: uint<8>, z: uint<8>} = ConstructTuple(x_n186, z_n187)
 	let e17: () = ConstructTuple()
-	let e8: () = Instance(\impl#0::call[951] )(e9, e17)
-	let l_n195: () = Alias(e8)
+	let e8: () = Instance(\impl#0::call[1001] )(e9, e17)
+	let l_n201: () = Alias(e8)
 	let e19: () = Nop()
 } => e19

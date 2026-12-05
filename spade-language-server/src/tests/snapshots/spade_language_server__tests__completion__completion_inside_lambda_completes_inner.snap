@@ -32,6 +32,8 @@ gt(…)	gt(${1:rhs})$0
 le(…)	le(${1:rhs})$0
 lt(…)	lt(${1:rhs})$0
 ne(…)	ne(${1:rhs})$0
+rol(…)	rol(${1:rhs})$0
+ror(…)	ror(${1:rhs})$0
 wrapping_add(…)	wrapping_add(${1:rhs})$0
 wrapping_mul(…)	wrapping_mul(${1:rhs})$0
 wrapping_shl(…)	wrapping_shl(${1:rhs})$0

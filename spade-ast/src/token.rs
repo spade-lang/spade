@@ -184,6 +184,10 @@ pub enum TokenKind {
     RightShift,
     #[token("<<")]
     LeftShift,
+    #[token("><>")]
+    RightFish,
+    #[token("<><")]
+    LeftFish,
     #[token("+.")]
     PlusDot,
     #[token("-.")]
@@ -364,6 +368,8 @@ impl TokenKind {
             TokenKind::LeftShift => "<<",
             TokenKind::RightShift => ">>",
             TokenKind::ArithmeticRightShift => ">>>",
+            TokenKind::LeftFish => "<><",
+            TokenKind::RightFish => "><>",
             TokenKind::PlusDot => "+.",
             TokenKind::MinusDot => "-.",
             TokenKind::AsteriskDot => "*.",

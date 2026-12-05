@@ -2,21 +2,21 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \uwu ((e, e_n180, int<16>)) -> bool {
-	let e910: int<16> = Nop()
-	let e4: int<16> = Alias(e910)
+entity \uwu ((e, e_n186, int<16>)) -> bool {
+	let e1010: int<16> = Nop()
+	let e4: int<16> = Alias(e1010)
 	const e6: int<7> = 6
 	const e7: int<7> = 8
-	let e920: bool = Eq(e6, e7)
-	let e918: bool = Alias(e920)
-	let e5: bool = Alias(e918)
-	const e912: int<16> = 0
-	let e913: bool = Eq(e910, e912)
-	let e911: bool = LogicalAnd(e913, e5)
+	let e1020: bool = Eq(e6, e7)
+	let e1018: bool = Alias(e1020)
+	let e5: bool = Alias(e1018)
+	const e1012: int<16> = 0
+	let e1013: bool = Eq(e1010, e1012)
+	let e1011: bool = LogicalAnd(e1013, e5)
 	const e8: bool = true
-	let e914: int<16> = Nop()
-	let __n181: int<16> = Alias(e914)
-	const e915: bool = true
+	let e1014: int<16> = Nop()
+	let __n187: int<16> = Alias(e1014)
+	const e1015: bool = true
 	const e10: bool = false
-	let e2: bool = Match(e_n180, e910, e911, e8, e914, e915, e10)
+	let e2: bool = Match(e_n186, e1010, e1011, e8, e1014, e1015, e10)
 } => e2

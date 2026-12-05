@@ -2358,6 +2358,8 @@ fn visit_expression_result(e: &ast::Expression, ctx: &mut Context) -> Result<hir
                 ast::BinaryOperator::Le => Ok(binop_call("le")?),
                 ast::BinaryOperator::LeftShift => Ok(binop(BinaryOperator::LeftShift)),
                 ast::BinaryOperator::RightShift => Ok(binop(BinaryOperator::RightShift)),
+                ast::BinaryOperator::LeftRotate => Ok(binop_call("rol")?),
+                ast::BinaryOperator::RightRotate => Ok(binop_call("ror")?),
                 ast::BinaryOperator::ArithmeticRightShift => Ok(binop(BinaryOperator::RightShift)),
                 ast::BinaryOperator::WrappingAdd => Ok(binop_call("wrapping_add")?),
                 ast::BinaryOperator::WrappingSub => Ok(binop_call("wrapping_sub")?),

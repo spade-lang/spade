@@ -2,21 +2,21 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \uwu ((e, e_n183, enum option [], option [])) -> bool {
-	let e910: enum option [], option [] = Nop()
-	let e4: enum option [], option [] = Alias(e910)
-	seal e910: enum option [], option [] (variant 0)
+entity \uwu ((e, e_n189, enum option [], option [])) -> bool {
+	let e1010: enum option [], option [] = Nop()
+	let e4: enum option [], option [] = Alias(e1010)
+	seal e1010: enum option [], option [] (variant 0)
 	const e6: int<7> = 6
 	const e7: int<7> = 8
-	let e920: bool = Eq(e6, e7)
-	let e918: bool = Alias(e920)
-	let e5: bool = Alias(e918)
-	let e912: bool = IsEnumVariant(0)(e910)
-	let e913: bool = LogicalAnd(e912, e5)
+	let e1020: bool = Eq(e6, e7)
+	let e1018: bool = Alias(e1020)
+	let e5: bool = Alias(e1018)
+	let e1012: bool = IsEnumVariant(0)(e1010)
+	let e1013: bool = LogicalAnd(e1012, e5)
 	const e8: bool = true
-	let e914: enum option [], option [] = Nop()
-	let __n184: enum option [], option [] = Alias(e914)
-	const e915: bool = true
+	let e1014: enum option [], option [] = Nop()
+	let __n190: enum option [], option [] = Alias(e1014)
+	const e1015: bool = true
 	const e10: bool = false
-	let e2: bool = Match(e_n183, e910, e913, e8, e914, e915, e10)
+	let e2: bool = Match(e_n189, e1010, e1013, e8, e1014, e1015, e10)
 } => e2

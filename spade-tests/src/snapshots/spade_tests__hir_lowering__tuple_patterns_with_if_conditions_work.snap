@@ -2,37 +2,37 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \uwu ((e, e_n180, (int<16>, bool))) -> bool {
-	let e919: (int<16>, bool) = Nop()
-	let e6: (int<16>, bool) = Alias(e919)
-	let e4: int<16> = IndexTuple(0)(e919)
-	let b_n181: bool = IndexTuple(1)(e919)
+entity \uwu ((e, e_n186, (int<16>, bool))) -> bool {
+	let e1019: (int<16>, bool) = Nop()
+	let e6: (int<16>, bool) = Alias(e1019)
+	let e4: int<16> = IndexTuple(0)(e1019)
+	let b_n187: bool = IndexTuple(1)(e1019)
 	const e8: int<7> = 6
 	const e9: int<7> = 8
-	let e939: bool = Eq(e8, e9)
-	let e937: bool = Alias(e939)
-	let e7: bool = Alias(e937)
-	const e922: int<16> = 0
-	let e921: bool = Eq(e4, e922)
-	const e923: bool = true
-	let e924: bool = LogicalAnd(e921, e923)
-	let e925: bool = LogicalAnd(e924, e7)
-	let e926: (int<16>, bool) = Nop()
-	let e13: (int<16>, bool) = Alias(e926)
-	let x_n182: int<16> = IndexTuple(0)(e926)
-	let e12: bool = IndexTuple(1)(e926)
+	let e1039: bool = Eq(e8, e9)
+	let e1037: bool = Alias(e1039)
+	let e7: bool = Alias(e1037)
+	const e1022: int<16> = 0
+	let e1021: bool = Eq(e4, e1022)
+	const e1023: bool = true
+	let e1024: bool = LogicalAnd(e1021, e1023)
+	let e1025: bool = LogicalAnd(e1024, e7)
+	let e1026: (int<16>, bool) = Nop()
+	let e13: (int<16>, bool) = Alias(e1026)
+	let x_n188: int<16> = IndexTuple(0)(e1026)
+	let e12: bool = IndexTuple(1)(e1026)
 	const e15: int<7> = 0
 	const e16: int<7> = 1
-	let e945: bool = Eq(e15, e16)
-	let e943: bool = Alias(e945)
-	let e14: bool = Alias(e943)
-	const e928: bool = true
-	let e930: bool = LogicalAnd(e928, e12)
-	let e931: bool = LogicalAnd(e930, e14)
+	let e1045: bool = Eq(e15, e16)
+	let e1043: bool = Alias(e1045)
+	let e14: bool = Alias(e1043)
+	const e1028: bool = true
+	let e1030: bool = LogicalAnd(e1028, e12)
+	let e1031: bool = LogicalAnd(e1030, e14)
 	const e17: bool = true
-	let e932: (int<16>, bool) = Nop()
-	let __n183: (int<16>, bool) = Alias(e932)
-	const e933: bool = true
+	let e1032: (int<16>, bool) = Nop()
+	let __n189: (int<16>, bool) = Alias(e1032)
+	const e1033: bool = true
 	const e19: bool = false
-	let e2: bool = Match(e_n180, e919, e925, b_n181, e926, e931, e17, e932, e933, e19)
+	let e2: bool = Match(e_n186, e1019, e1025, b_n187, e1026, e1031, e17, e1032, e1033, e19)
 } => e2

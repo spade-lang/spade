@@ -2,12 +2,12 @@
 source: spade-tests/src/hir_lowering.rs
 expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | format! (\"{item}\")), \"\\n\")"
 ---
-entity \use_regfile ((clk, clk_n181, bool), (regfile, regfile_n182, {write: inv (enum option [], option [uint<5>])})) -> () {
-	let e2: inv (enum option [], option [uint<5>]) = IndexTuple(0)(regfile_n182)
+entity \use_regfile ((clk, clk_n187, bool), (regfile, regfile_n188, {write: inv (enum option [], option [uint<5>])})) -> () {
+	let e2: inv (enum option [], option [uint<5>]) = IndexTuple(0)(regfile_n188)
 	let e4: enum option [], option [uint<5>] = ConstructEnum(0)()
 	set e2 = e4
-	let e909: () = Nop()
-	let e907: () = Alias(e909)
-	let e5: () = Alias(e907)
+	let e1009: () = Nop()
+	let e1007: () = Alias(e1009)
+	let e5: () = Alias(e1007)
 	let e1: () = Nop()
 } => e1

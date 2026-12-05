@@ -4,11 +4,11 @@ expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
 entity \test () -> () {
 	let e2: {} = ConstructTuple()
-	let x_n180: {} = Alias(e2)
+	let x_n186: {} = Alias(e2)
 	let e9: () = ConstructTuple()
-	let e7: () = Instance(\impl#0::call[924] )(x_n180, e9)
+	let e7: () = Instance(\impl#0::call[974] )(x_n186, e9)
 	let e1: () = Nop()
 } => e1
-entity \impl#0::call[924] ((self, self_n187, {}), (args, args_n188, ())) -> () {
+entity \impl#0::call[974] ((self, self_n193, {}), (args, args_n194, ())) -> () {
 	let e3: () = Nop()
 } => e3

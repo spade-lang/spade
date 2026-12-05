@@ -185,11 +185,80 @@ impl<T0: PartialEq, T1: PartialEq, T2: PartialEq, T3: PartialEq, T4: PartialEq, 
     }
 }
 
+pub trait Rol {
+    fn rol(self, rhs: Self) -> Self;
+}
+
+impl<#uint N> Rol for int<N> {
+    #[inline]
+    fn rol(self, rhs: Self) -> Self {
+        let amount = unsafe {
+            let bits: [bool; N] = lib::conv::transmute(self);
+            lib::conv::transmute(bits[..uint::bits_for(N)])
+        };
+
+        let a = self >> (N -. amount);
+        let b = self << amount;
+
+        a | b
+    }
+}
+
+impl<#uint N> Rol for uint<N> {
+    #[inline]
+    fn rol(self, rhs: Self) -> Self {
+        let amount = unsafe {
+            let bits: [bool; N] = lib::conv::transmute(self);
+            lib::conv::transmute(bits[..uint::bits_for(N)])
+        };
+
+        let a = self >> (N -. amount);
+        let b = self << amount;
+
+        a | b
+    }
+}
+
+pub trait Ror {
+    fn ror(self, rhs: Self) -> Self;
+}
+
+impl<#uint N> Ror for int<N> {
+    #[inline]
+    fn ror(self, rhs: Self) -> Self {
+        let amount = unsafe {
+            let bits: [bool; N] = lib::conv::transmute(self);
+            lib::conv::transmute(bits[..uint::bits_for(N)])
+        };
+
+        let a = self << (N -. amount);
+        let b = self >> amount;
+
+        a | b
+    }
+}
+
+impl<#uint N> Ror for uint<N> {
+    #[inline]
+    fn ror(self, rhs: Self) -> Self {
+        let amount = unsafe {
+            let bits: [bool; N] = lib::conv::transmute(self);
+            lib::conv::transmute(bits[..uint::bits_for(N)])
+        };
+
+        let a = self << (N -. amount);
+        let b = self >> amount;
+
+        a | b
+    }
+}
+
 pub trait WrappingNeg {
     fn wrapping_neg(self) -> Self;
 }
 
 impl<#uint N> WrappingNeg for int<N> {
+    #[inline]
     fn wrapping_neg(self) -> Self {
         unsafe {
             let bits: [bool; N] = lib::conv::transmute(-self);
@@ -203,6 +272,7 @@ pub trait WrappingAdd {
 }
 
 impl<#uint N> WrappingAdd for int<N> {
+    #[inline]
     fn wrapping_add(self, rhs: Self) -> Self {
         unsafe {
             let bits: [bool; {N + 1}] = lib::conv::transmute(self + rhs);
@@ -212,6 +282,7 @@ impl<#uint N> WrappingAdd for int<N> {
 }
 
 impl<#uint N> WrappingAdd for uint<N> {
+    #[inline]
     fn wrapping_add(self, rhs: Self) -> Self {
         unsafe {
             let bits: [bool; {N + 1}] = lib::conv::transmute(self + rhs);
@@ -234,6 +305,7 @@ impl<#uint N> WrappingSub for int<N> {
 }
 
 impl<#uint N> WrappingSub for uint<N> {
+    #[inline]
     fn wrapping_sub(self, rhs: Self) -> Self {
         unsafe {
             let bits: [bool; {N + 1}] = lib::conv::transmute(self - rhs);
@@ -247,6 +319,7 @@ pub trait WrappingMul {
 }
 
 impl<#uint N> WrappingMul for int<N> {
+    #[inline]
     fn wrapping_mul(self, rhs: Self) -> Self {
         unsafe {
             let bits: [bool; {2 * N}] = lib::conv::transmute(self * rhs);
@@ -256,6 +329,7 @@ impl<#uint N> WrappingMul for int<N> {
 }
 
 impl<#uint N> WrappingMul for uint<N> {
+    #[inline]
     fn wrapping_mul(self, rhs: Self) -> Self {
         unsafe {
             let bits: [bool; {2 * N}] = lib::conv::transmute(self * rhs);
@@ -269,12 +343,14 @@ pub trait WrappingShl {
 }
 
 impl<#uint N> WrappingShl for int<N> {
+    #[inline]
     fn wrapping_shl(self, rhs: Self) -> Self {
         self << rhs
     }
 }
 
 impl<#uint N> WrappingShl for uint<N> {
+    #[inline]
     fn wrapping_shl(self, rhs: Self) -> Self {
         self << rhs
     }
@@ -285,12 +361,14 @@ pub trait WrappingShr {
 }
 
 impl<#uint N> WrappingShr for int<N> {
+    #[inline]
     fn wrapping_shr(self, rhs: Self) -> Self {
         self >> rhs
     }
 }
 
 impl<#uint N> WrappingShr for uint<N> {
+    #[inline]
     fn wrapping_shr(self, rhs: Self) -> Self {
         self >> rhs
     }
@@ -679,6 +757,16 @@ mod compiler {
     #[inline]
     fn ne<T: super::PartialEq>(lhs: T, rhs: T) -> bool {
         lhs.ne(rhs)
+    }
+
+    #[inline]
+    fn rol<T: super::Rol>(lhs: T, rhs: T) -> T {
+        lhs.rol(rhs)
+    }
+
+    #[inline]
+    fn ror<T: super::Ror>(lhs: T, rhs: T) -> T {
+        lhs.ror(rhs)
     }
 
     #[inline]
