@@ -8,8 +8,8 @@
 //! In other words, they may be _ready_ to process new data or not. A transaction occurs only when
 //! both the producer has valid data and the consumer is ready.
 //!
-//! Producer data and its validness are coupled with the `Option` type for the `data` field of the
-//! interface. Consumer readiness is exposed via the `is_ready` boolean signal. The type is
+//! Producer data and its validness are coupled with the `Option` type for the `_payload` field of
+//! the interface. Consumer readiness is exposed via the `is_ready` boolean signal. The type is
 //! described from the perspective of a producer returning it or a consumer accepting it as
 //! parameter, so data flows outward and readiness flows inward.
 
@@ -17,8 +17,8 @@
 ///
 /// Logically, you can view this as a sequence of _transactions_ over time where a transaction only
 /// happens when both the sender is sending valid data, and when the receiver is ready. That is,
-/// when `data` is `Some` and `is_ready` is true.
+/// when `_payload` is `Some` and `is_ready` is true.
 pub struct Rv<T> {
     is_ready: inv bool,
-    data: Option<T>,
+    _payload: Option<T>,
 }

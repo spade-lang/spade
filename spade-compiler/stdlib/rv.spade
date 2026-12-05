@@ -8,8 +8,8 @@
 //! In other words, they may be _ready_ to process new data or not. A transaction occurs only when
 //! both the producer has valid data and the consumer is ready.
 //!
-//! Producer data and its validness are coupled with the `Option` type for the `data` field of the
-//! interface. Consumer readiness is exposed via the `is_ready` boolean signal. The type is
+//! Producer data and its validness are coupled with the `Option` type for the `_payload` field of
+//! the interface. Consumer readiness is exposed via the `is_ready` boolean signal. The type is
 //! described from the perspective of a producer returning it or a consumer accepting it as
 //! parameter, so data flows outward and readiness flows inward.
 
@@ -23,12 +23,12 @@ impl<T> Rv<T> {
     /// ```spade
     /// let some_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: Some(4u8),
+    ///     _payload: Some(4u8),
     /// };
     ///
     /// let none_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: None as Option<uint<8>>,
+    ///     _payload: None as Option<uint<8>>,
     /// };
     ///
     /// set some_rv.is_ready = true;
@@ -38,10 +38,30 @@ impl<T> Rv<T> {
     /// assert none_rv.is_valid() == false;
     /// ```
     fn is_valid(&self) -> bool {
-        self.data.is_some()
+        self._payload.is_some()
     }
 
-    /// Sets readiness to `is_ready` and returns data from upstream.
+    /// Returns data produced upstream coupled with its validness information.
+    ///
+    /// **Note:** valid data being present is not enough for a transaction to happen, the consumer
+    /// must be ready to consume it too. To get data only when a transaction is happening, use
+    /// `Rv<T>::transacted_payload` instead.
+    fn upstream_payload(&self) -> Option<T> {
+        *self._payload
+    }
+
+    /// Returns data flowing through the interface when a transaction happens, or `None` otherwise.
+    ///
+    /// Transactions happen when the consumer is ready to receive and the producer has valid data.
+    fn transacted_payload(&self) -> Option<T> {
+        if *self.is_ready.inspect() {
+            *self._payload
+        } else {
+            None
+        }
+    }
+
+    /// Sets readiness to `is_ready` and returns the transacted payload.
     ///
     /// # Examples
     ///
@@ -50,17 +70,17 @@ impl<T> Rv<T> {
     ///
     /// let rv = Rv {
     ///     is_ready: is_ready.1,
-    ///     data: Some(4u8),
+    ///     _payload: Some(4u8),
     /// };
     ///
-    /// let data = rv.with_readiness(false);
+    /// let payload = rv.with_readiness(false);
     ///
     /// assert is_ready.0 == false;
-    /// assert data == None;
+    /// assert payload == None;
     /// ```
     pub fn with_readiness(self, is_ready: bool) -> Option<T> {
         set self.is_ready = is_ready;
-        if is_ready { self.data } else { None }
+        if is_ready { self._payload } else { None }
     }
 
     /// Set `is_ready` to `false` and ignore the result.
@@ -80,12 +100,12 @@ impl<T> Rv<T> {
     /// ```spade
     /// let some_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: Some(4u8),
+    ///     _payload: Some(4u8),
     /// };
     ///
     /// let none_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: None as Option<uint<8>>,
+    ///     _payload: None as Option<uint<8>>,
     /// };
     ///
     /// assert some_rv.map(fn |x| x +. 1).with_readiness(true) == Some(5u8);
@@ -93,12 +113,12 @@ impl<T> Rv<T> {
     /// ```
     pub fn map<O>(self, f: impl Fn(T) -> O) -> Rv<O> {
         Rv {
-            data: self.data.map(f),
+            _payload: self._payload.map(f),
             is_ready: self.is_ready,
         }
     }
 
-    /// Maps upstream data to a new option value if present, otherwise keeps it as `None`.
+    /// Maps the payload to a new option value if present, otherwise keeps it as `None`.
     ///
     /// # Examples
     ///
@@ -107,17 +127,17 @@ impl<T> Rv<T> {
     ///
     /// let some_1_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: Some(8u8),
+    ///     _payload: Some(8u8),
     /// };
     ///
     /// let some_2_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: Some(12u8),
+    ///     _payload: Some(12u8),
     /// };
     ///
     /// let none_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: None as Option<uint<8>>,
+    ///     _payload: None as Option<uint<8>>,
     /// };
     ///
     /// assert some_1_rv.and_then(f).with_readiness(true) == None;
@@ -126,7 +146,7 @@ impl<T> Rv<T> {
     /// ```
     pub fn and_then<O>(self, f: impl Fn(T) -> Option<O>) -> Rv<O> {
         Rv {
-            data: self.data.and_then(f),
+            _payload: self._payload.and_then(f),
             is_ready: self.is_ready,
         }
     }
@@ -137,13 +157,13 @@ impl<T> Rv<T> {
     /// The result exposes valid data when either input is valid. Each input readiness is set to
     /// what comes from the result readiness port while respecting priorities.
     pub fn append_lower_priority(self, other: Rv<T>) -> Rv<T> {
-        let self_takes = self.data.is_some();
+        let self_takes = self._payload.is_some();
         let is_ready = port();
         set self.is_ready = is_ready.0;
         set other.is_ready = !self_takes && is_ready.0;
 
         Rv {
-            data: if self_takes { self.data } else { other.data },
+            _payload: if self_takes { self._payload } else { other._payload },
             is_ready: is_ready.1,
         }
     }
@@ -165,17 +185,17 @@ impl<T> Rv<T> {
     /// ```spade
     /// let some_1_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: Some(4u8),
+    ///     _payload: Some(4u8),
     /// };
     ///
     /// let some_2_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: Some(4u8),
+    ///     _payload: Some(4u8),
     /// };
     ///
     /// let none_rv = Rv {
     ///     is_ready: unused(),
-    ///     data: None as Option<uint<8>>,
+    ///     _payload: None as Option<uint<8>>,
     /// };
     ///
     /// assert some_1_rv.gate(true).with_readiness(true) == Some(4);
@@ -187,7 +207,7 @@ impl<T> Rv<T> {
         set self.is_ready = gate && is_ready.0;
 
         Rv {
-            data: if gate { self.data } else { None },
+            _payload: if gate { self._payload } else { None },
             is_ready: is_ready.1,
         }
     }
