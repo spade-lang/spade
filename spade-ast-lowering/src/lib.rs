@@ -355,9 +355,6 @@ pub fn visit_type_expression(
             match kind {
                 TypeSpecKind::ImplTrait => default_error("Implemented traits", "implemented trait"),
                 TypeSpecKind::ImplTarget => default_error("Impl targets", "impl target"),
-                TypeSpecKind::TraitBound => {
-                    default_error("Traits used in trait bounds", "trait bound")
-                }
                 TypeSpecKind::AssociatedFnBase => {
                     default_error("Associated functions", "associated fn")
                 }
@@ -367,6 +364,7 @@ pub fn visit_type_expression(
                 | TypeSpecKind::Argument
                 | TypeSpecKind::OutputType
                 | TypeSpecKind::Turbofish
+                | TypeSpecKind::TraitBound
                 | TypeSpecKind::GenExpr
                 | TypeSpecKind::BindingType
                 | TypeSpecKind::TypeCast
