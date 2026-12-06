@@ -19,6 +19,6 @@
 /// happens when both the sender is sending valid data, and when the receiver is ready. That is,
 /// when `_payload` is `Some` and `is_ready` is true.
 pub struct Rv<T> {
-    is_ready: inv bool,
     _payload: Option<T>,
+    is_ready: inv bool,
 }
