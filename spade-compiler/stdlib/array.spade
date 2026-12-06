@@ -1,4 +1,17 @@
-/// Generates an array by repeatedly applying a generator function.
+/// Generates an array by applying a generator function to each element index.
+///
+/// # Examples
+///
+/// ```spade
+/// assert from_fn::<uint<8>, 5>(fn |idx| 2 * idx) == [0, 2, 4, 6, 8];
+/// ```
+pub fn from_fn<T, #uint N>(f: impl Fn(uint<{uint::bits_for(N - 1)}>) -> T) -> [T; N] {
+    [(); N]
+        .enumerate()
+        .map(fn |(idx, _)| f.call((idx,)))
+}
+
+/// Generates an array by repeatedly applying a generator function to an accumulated value.
 ///
 /// A seed value serves as the first output element and the base case for the generator function.
 /// Successive elements are calculated by applying that function to the last value produced. That
@@ -8,9 +21,8 @@
 /// # Examples
 ///
 /// ```spade
-/// let empty: [(); 0] = [];
-/// assert unfold::<(), 0>((), fn |x| x) == empty;
-/// assert unfold::<uint<8>, 5>(1u8, fn |x| 2 *. x) == [1u8, 2u8, 4u8, 8u8, 16u8];
+/// assert unfold::<(), 0>((), fn |x| x) == [(); 0];
+/// assert unfold::<uint<8>, 5>(1u8, fn |x| 2 *. x) == [1, 2, 4, 8, 16];
 /// ```
 pub fn unfold<T, #uint N>(seed: T, f: impl Fn(T) -> T) -> [T; N] {
     gen match N {
@@ -18,7 +30,6 @@ pub fn unfold<T, #uint N>(seed: T, f: impl Fn(T) -> T) -> [T; N] {
         _ => [seed].concat(unfold::<T, {N-1}>(f.call((seed,)), f)),
     }
 }
-
 
 /// Interleaves the elements of two arrays.
 ///
@@ -242,8 +253,7 @@ impl<T, #uint N> [T; N] {
 
     /// Builds a new array by applying an entity to each element of the input array.
     ///
-    /// Like `map` but with an entity instead of a function, allowing each element to have
-    /// state.
+    /// Like `map` but with an entity instead of a function, allowing each element to have state.
     pub entity emap<O>(self, clk: clock, f: impl Entity(T) -> O) -> [O; N] {
         gen match N {
             0 => [],
@@ -257,8 +267,9 @@ impl<T, #uint N> [T; N] {
 
     /// Adds an index to each element of the array.
     ///
-    /// Creates a new array from the elements of `self` where the elements also
-    /// have their index in the array. I.e. the new array will be
+    /// Creates a new array from the elements of `self` where the elements also have their index in
+    /// the array. I.e. the new array will be
+    ///
     /// ```
     /// [(0, self[0]), (1, self[1]), ...]
     /// ```
@@ -272,8 +283,6 @@ impl<T, #uint N> [T; N] {
     pub fn enumerate(self) -> [(uint<{uint::bits_for(N-1)}>, T); N] {
         self.enumerate_impl::<{uint::bits_for(N-1)}, 0>()
     }
-    
-    
 
     /// Creates a new array with `item` added at the end of the original array
     ///
@@ -569,9 +578,8 @@ impl<T, #uint N> inv [T; N] {
     }
 }
 
-impl<T, #uint N> [T; N]
-where T: PartialEq {
-    /// Checks if an array contains a specific value
+impl<T: PartialEq, #uint N> [T; N] {
+    /// Checks if an array contains a specific value.
     ///
     /// # Examples
     ///
@@ -686,5 +694,3 @@ impl<T, #uint N> [T; N] {
         }
     }
 }
-
-

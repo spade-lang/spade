@@ -31,7 +31,7 @@ def handle_code_block(file: Path, lines: List[Tuple[int, str]]) -> str:
     # result += "}\n"
     result += "};\n\n"
     return result
-    
+
 
 def extract_tests(file: Path) -> str:
     with open(file) as f:
@@ -56,6 +56,7 @@ def main():
 
     all_asserts = """
 use std::array::{
+    from_fn,
     unfold,
 };
 use std::ops::{

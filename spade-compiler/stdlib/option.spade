@@ -92,7 +92,7 @@ impl<T> Option<T> {
     /// Returns `self` if it is `Some`, otherwise `other`.
     ///
     /// # Examples
-    /// 
+    ///
     /// ```spade
     /// assert Some(8u8).or_else(Some(5u8)) == Some(8);
     /// assert None.or_else(Some(5u8)) == Some(5);
@@ -105,9 +105,6 @@ impl<T> Option<T> {
             _ => self,
         }
     }
-
-    
-
 
     /// Transforms the contained value using the provided function.
     ///
@@ -150,10 +147,16 @@ impl<T> Option<T> {
 
     /// Folds a function over the data to produce a new value that depends on all previous values.
     ///
-    /// Internally, this holds an "accumulated" value that starts at `first` on reset. Every
-    /// clock cycle where `self` is `Some`, the function `f` is applied to the current accumulated value
-    /// and the new input to produce a new accumulated value
-    pub entity fold<Acc>(self, clk: clock, rst: bool, first: Acc, f: impl Fn(Acc, T) -> Acc) -> Option<Acc> {
+    /// Internally, this holds an "accumulated" value that starts at `first` on reset. Every clock
+    /// cycle, when `self` is `Some`, the function `f` is applied to the current accumulated value
+    /// and the new input to produce a new accumulated value.
+    pub entity fold<Acc>(
+        self,
+        clk: clock,
+        rst: bool,
+        first: Acc,
+        f: impl Fn(Acc, T) -> Acc,
+    ) -> Option<Acc> {
         decl acc;
         let next = match self {
             Some(val) => f.call((acc, val)),
@@ -182,11 +185,11 @@ impl<T> Option<T> {
         }
     }
 
-    /// Returns an array containing the `N` previous `Some` values starting with `default`
-    /// before `N` values have been observed.
+    /// Returns an array containing the `N` previous `Some` values starting with `default` before
+    /// `N` values have been observed.
     ///
     /// The output is valid in the same clock cycles as the input and the input is the 0th value
-    /// of the array
+    /// of the array.
     ///
     /// ```
     /// input.padded_sliding_window::<2>(clk, rst, 0)
@@ -211,13 +214,13 @@ impl<T> Option<T> {
         if self.is_some() { Some(next) } else { None }
     }
 
-    /// Gathers `N` values and outputs them as an array
+    /// Gathers `N` values and outputs them as an array.
     ///
-    /// Unlike sliding_window, each value seen in the input is only seen once in the output.
+    /// Unlike `sliding_window`, each value seen in the input is only seen once in the output.
     ///
-    /// The 0th output element is the oldest
+    /// The 0th output element is the oldest.
     ///
-    /// There is a one clock cycle latency between input and output
+    /// There is a one clock cycle latency between input and output.
     ///
     /// ```
     /// input.chunks::<2>(clk, rst, 0)
@@ -249,9 +252,9 @@ impl<T> Option<T> {
     }
 
     /// Stores the last value that was seen.
-    /// 
-    /// Returns Some(x) where `x` is the last Some value seen,
-    /// and `None` if there have been no Some values yet
+    ///
+    /// Returns `Some(x)` where `x` is the last Some value seen, and `None` if no value has been
+    /// seen yet.
     pub entity keep_last(self, clk: clock, rst: bool) -> Option<T> {
         reg(clk) value reset(rst: None) = match self {
             Some(new) => Some(new),
