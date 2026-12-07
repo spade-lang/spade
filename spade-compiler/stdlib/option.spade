@@ -89,7 +89,7 @@ impl<T> Option<T> {
         }
     }
 
-    /// Returns `self` if it is `Some`, otherwise `other`
+    /// Returns `self` if it is `Some`, otherwise `other`.
     ///
     /// # Examples
     /// 
@@ -153,8 +153,7 @@ impl<T> Option<T> {
     /// Internally, this holds an "accumulated" value that starts at `first` on reset. Every
     /// clock cycle where `self` is `Some`, the function `f` is applied to the current accumulated value
     /// and the new input to produce a new accumulated value
-    pub entity fold<F, Acc>(self, clk: clock, rst: bool, first: Acc, f: F) -> Option<Acc>
-    where F: Fn(Acc, T) -> Acc {
+    pub entity fold<Acc>(self, clk: clock, rst: bool, first: Acc, f: impl Fn(Acc, T) -> Acc) -> Option<Acc> {
         decl acc;
         let next = match self {
             Some(val) => f.call((acc, val)),
@@ -249,7 +248,7 @@ impl<T> Option<T> {
         }
     }
 
-    /// Store the last value that was seen
+    /// Stores the last value that was seen.
     /// 
     /// Returns Some(x) where `x` is the last Some value seen,
     /// and `None` if there have been no Some values yet
