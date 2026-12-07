@@ -3,13 +3,13 @@ source: spade-tests/src/hir_lowering.rs
 expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | format! (\"{item}\")), \"\\n\")"
 ---
 entity \test ((clk, clk_n186, bool), (x, x_n187, ((uint<8>, uint<8>), uint<8>))) -> ((uint<8>, uint<8>), uint<8>) {
-	let e1003: (uint<8>, uint<8>) = IndexTuple(0)(x_n187)
-	let e1005: uint<8> = IndexTuple(0)(e1003)
-	reg(clk_n186) e1006: uint<8> = e1005
-	let e1007: uint<8> = IndexTuple(1)(e1003)
-	reg(clk_n186) e1008: uint<8> = e1007
-	let e1004: (uint<8>, uint<8>) = ConstructTuple(e1006, e1008)
-	let e1009: uint<8> = IndexTuple(1)(x_n187)
-	reg(clk_n186) e1010: uint<8> = e1009
-	let s1_x_n965: ((uint<8>, uint<8>), uint<8>) = ConstructTuple(e1004, e1010)
-} => s1_x_n965
+	let e1015: (uint<8>, uint<8>) = IndexTuple(0)(x_n187)
+	let e1017: uint<8> = IndexTuple(0)(e1015)
+	reg(clk_n186) e1018: uint<8> = e1017
+	let e1019: uint<8> = IndexTuple(1)(e1015)
+	reg(clk_n186) e1020: uint<8> = e1019
+	let e1016: (uint<8>, uint<8>) = ConstructTuple(e1018, e1020)
+	let e1021: uint<8> = IndexTuple(1)(x_n187)
+	reg(clk_n186) e1022: uint<8> = e1021
+	let s1_x_n967: ((uint<8>, uint<8>), uint<8>) = ConstructTuple(e1016, e1022)
+} => s1_x_n967

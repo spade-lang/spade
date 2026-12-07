@@ -2,26 +2,26 @@
 source: spade-tests/src/integration.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
-entity \generic[981] () -> uint<8> {
+entity \generic[983] () -> uint<8> {
 	let e3: {} = ConstructTuple()
 	let e8: () = ConstructTuple()
-	let e2: uint<8> = Instance(\impl#0::call[983] )(e3, e8)
+	let e2: uint<8> = Instance(\impl#0::call[985] )(e3, e8)
 } => e2
-entity \generic[982] () -> uint<8> {
+entity \generic[984] () -> uint<8> {
 	let e3: {} = ConstructTuple()
 	let e8: () = ConstructTuple()
-	let e2: uint<8> = Instance(\impl#0::call[984] )(e3, e8)
+	let e2: uint<8> = Instance(\impl#0::call[986] )(e3, e8)
 } => e2
 entity \test () -> () {
-	let e10: uint<8> = Instance(\generic[981] )()
+	let e10: uint<8> = Instance(\generic[983] )()
 	let a_n198: uint<8> = Alias(e10)
-	let e12: uint<8> = Instance(\generic[982] )()
+	let e12: uint<8> = Instance(\generic[984] )()
 	let b_n199: uint<8> = Alias(e12)
 	let e9: () = Nop()
 } => e9
-entity \impl#0::call[983] ((self, self_n196, {}), (args, args_n197, ())) -> uint<8> {
+entity \impl#0::call[985] ((self, self_n196, {}), (args, args_n197, ())) -> uint<8> {
 	const e4: uint<8> = 10
 } => e4
-entity \impl#0::call[984] ((self, self_n196, {}), (args, args_n197, ())) -> uint<8> {
+entity \impl#0::call[986] ((self, self_n196, {}), (args, args_n197, ())) -> uint<8> {
 	const e4: uint<8> = 20
 } => e4

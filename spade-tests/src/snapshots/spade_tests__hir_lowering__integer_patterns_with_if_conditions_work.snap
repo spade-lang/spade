@@ -3,20 +3,20 @@ source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
 entity \uwu ((e, e_n186, int<16>)) -> bool {
-	let e1010: int<16> = Nop()
-	let e4: int<16> = Alias(e1010)
+	let e1022: int<16> = Nop()
+	let e4: int<16> = Alias(e1022)
 	const e6: int<7> = 6
 	const e7: int<7> = 8
-	let e1020: bool = Eq(e6, e7)
-	let e1018: bool = Alias(e1020)
-	let e5: bool = Alias(e1018)
-	const e1012: int<16> = 0
-	let e1013: bool = Eq(e1010, e1012)
-	let e1011: bool = LogicalAnd(e1013, e5)
+	let e1032: bool = Eq(e6, e7)
+	let e1030: bool = Alias(e1032)
+	let e5: bool = Alias(e1030)
+	const e1024: int<16> = 0
+	let e1025: bool = Eq(e1022, e1024)
+	let e1023: bool = LogicalAnd(e1025, e5)
 	const e8: bool = true
-	let e1014: int<16> = Nop()
-	let __n187: int<16> = Alias(e1014)
-	const e1015: bool = true
+	let e1026: int<16> = Nop()
+	let __n187: int<16> = Alias(e1026)
+	const e1027: bool = true
 	const e10: bool = false
-	let e2: bool = Match(e_n186, e1010, e1011, e8, e1014, e1015, e10)
+	let e2: bool = Match(e_n186, e1022, e1023, e8, e1026, e1027, e10)
 } => e2

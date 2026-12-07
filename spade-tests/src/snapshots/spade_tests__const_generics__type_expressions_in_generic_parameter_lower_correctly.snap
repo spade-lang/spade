@@ -4,16 +4,16 @@ expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | for
 ---
 entity \bar () -> () {
 	const e4: uint<3> = 0
-	let e3: () = Instance(\foo[968] )(e4)
+	let e3: () = Instance(\foo[970] )(e4)
 	let __n189: () = Alias(e3)
 	const e7: uint<4> = 0
-	let e6: () = Instance(\foo[969] )(e7)
+	let e6: () = Instance(\foo[971] )(e7)
 	let __n190: () = Alias(e6)
 	let e2: () = Nop()
 } => e2
-entity \foo[968] ((value, value_n188, uint<3>)) -> () {
+entity \foo[970] ((value, value_n188, uint<3>)) -> () {
 	let e1: () = Nop()
 } => e1
-entity \foo[969] ((value, value_n188, uint<4>)) -> () {
+entity \foo[971] ((value, value_n188, uint<4>)) -> () {
 	let e1: () = Nop()
 } => e1

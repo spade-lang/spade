@@ -4,16 +4,16 @@ expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
 entity \test () -> () {
 	let e13: {} = ConstructTuple()
-	let e12: () = Instance(\impl#0::test[989] )(e13)
+	let e12: () = Instance(\impl#0::test[991] )(e13)
 } => e12
-entity \impl#0::test[989] ((self, self_n193, {})) -> () {
+entity \impl#0::test[991] ((self, self_n193, {})) -> () {
 	let e3: {} = ConstructTuple()
 	let e9: () = ConstructTuple()
-	let e2: () = Instance(\impl#1::call[990] )(e3, e9)
+	let e2: () = Instance(\impl#1::call[992] )(e3, e9)
 	let l_n205: () = Alias(e2)
 	let e1: () = Nop()
 } => e1
-entity \impl#1::call[990] ((self, self_n203, {}), (args, args_n204, ())) -> () {
+entity \impl#1::call[992] ((self, self_n203, {}), (args, args_n204, ())) -> () {
 	const e4: uint<8> = 5
 	let x_n194: uint<8> = Alias(e4)
 	let e6: () = Nop()

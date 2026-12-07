@@ -9,11 +9,11 @@ entity \test ((clk, clk_n193, bool)) -> () {
 	let e6: () = Instance(\impl#0::a )(e7, clk_n193, e10)
 } => e6
 entity \impl#0::a ((self, self_n190, {x: uint<8>}), (clk, clk_n191, bool), (val, val_n192, uint<16>)) -> () {
-	reg(clk_n191) s1_self_n971: {x: uint<8>} = self_n190
-	reg(clk_n191) s1_val_n972: uint<16> = val_n192
-	reg(clk_n191) s2_self_n973: {x: uint<8>} = s1_self_n971
-	reg(clk_n191) s2_val_n974: uint<16> = s1_val_n972
-	reg(clk_n191) s3_self_n975: {x: uint<8>} = s2_self_n973
-	reg(clk_n191) s3_val_n976: uint<16> = s2_val_n974
+	reg(clk_n191) s1_self_n973: {x: uint<8>} = self_n190
+	reg(clk_n191) s1_val_n974: uint<16> = val_n192
+	reg(clk_n191) s2_self_n975: {x: uint<8>} = s1_self_n973
+	reg(clk_n191) s2_val_n976: uint<16> = s1_val_n974
+	reg(clk_n191) s3_self_n977: {x: uint<8>} = s2_self_n975
+	reg(clk_n191) s3_val_n978: uint<16> = s2_val_n976
 	let e3: () = Nop()
 } => e3

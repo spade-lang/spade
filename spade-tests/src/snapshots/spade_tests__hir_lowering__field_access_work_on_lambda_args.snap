@@ -7,12 +7,12 @@ entity \test () -> () {
 	const e12: bool = true
 	let e11: {value: bool} = ConstructTuple(e12)
 	let e10: ({value: bool}) = ConstructTuple(e11)
-	let e2: bool = Instance(\impl#0::call[980] )(e3, e10)
+	let e2: bool = Instance(\impl#0::call[982] )(e3, e10)
 	let x_n198: bool = Alias(e2)
 	let e1: () = Nop()
 } => e1
-entity \impl#0::call[980] ((self, self_n196, {}), (args, args_n197, ({value: bool}))) -> bool {
-	let e1014: {value: bool} = IndexTuple(0)(args_n197)
-	let a_n187: {value: bool} = Alias(e1014)
+entity \impl#0::call[982] ((self, self_n196, {}), (args, args_n197, ({value: bool}))) -> bool {
+	let e1026: {value: bool} = IndexTuple(0)(args_n197)
+	let a_n187: {value: bool} = Alias(e1026)
 	let e5: bool = IndexTuple(0)(a_n187)
 } => e5

@@ -228,7 +228,8 @@ impl<#uint N> Ror for int<N> {
     fn ror(self, rhs: Self) -> Self {
         let amount = unsafe {
             let bits: [bool; N] = lib::conv::transmute(self);
-            lib::conv::transmute(bits[..uint::bits_for(N)])
+            let padding = [false; N - uint::bits_for(N)];
+            lib::conv::transmute((padding, bits[..uint::bits_for(N)]))
         };
 
         let a = self << (N -. amount);
@@ -243,7 +244,8 @@ impl<#uint N> Ror for uint<N> {
     fn ror(self, rhs: Self) -> Self {
         let amount = unsafe {
             let bits: [bool; N] = lib::conv::transmute(self);
-            lib::conv::transmute(bits[..uint::bits_for(N)])
+            let padding = [false; N - uint::bits_for(N)];
+            lib::conv::transmute((padding, bits[..uint::bits_for(N)]))
         };
 
         let a = self << (N -. amount);

@@ -132,7 +132,7 @@ expression: build_items(code)
                 Binding {
                     name: Expr(
                         ExprID(
-                            1008,
+                            1020,
                         ),
                     ),
                     operator: Nop,
@@ -149,14 +149,14 @@ expression: build_items(code)
                 Binding {
                     name: Expr(
                         ExprID(
-                            1006,
+                            1018,
                         ),
                     ),
                     operator: Alias,
                     operands: [
                         Expr(
                             ExprID(
-                                1008,
+                                1020,
                             ),
                         ),
                     ],
@@ -179,7 +179,7 @@ expression: build_items(code)
                     operands: [
                         Expr(
                             ExprID(
-                                1006,
+                                1018,
                             ),
                         ),
                     ],
