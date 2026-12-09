@@ -1,9 +1,9 @@
 ---
 source: spade-tests/src/ast_lowering.rs
 ---
-entity test() {
+entity test(clk: clock) {
     memory {
-        _: core::mem::Ro<bool, 128, 0>,
+        _ (clk): core::mem::Ro<bool, 128, 0>,
     };
 }
 
@@ -11,10 +11,10 @@ entity test() {
 error: Attempted to ignore parameter
   ┌─ testinput:3:9
   │
-3 │         _: core::mem::Ro<bool, 128, 0>,
+3 │         _ (clk): core::mem::Ro<bool, 128, 0>,
   │         ^ Parameters cannot be ignored with `_`
   │
   = Consider giving it a name
   │
-3 │         /* name */: core::mem::Ro<bool, 128, 0>,
+3 │         /* name */ (clk): core::mem::Ro<bool, 128, 0>,
   │         ~~~~~~~~~~

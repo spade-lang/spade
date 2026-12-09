@@ -48,7 +48,9 @@ use hir::symbol_table::DeclarationState;
 use hir::symbol_table::{LookupError, SymbolTable, Thing, TypeSymbol};
 use hir::{ConstGeneric, ExecutableItem, PatternKind, TraitName};
 use rustc_hash::{FxHashMap as HashMap, FxHashSet as HashSet};
-use spade_ast::{self as ast, Attribute, Expression, MacroRules, TypeParam, WhereClause};
+use spade_ast::{
+    self as ast, Attribute, Expression, MacroRules, MemoryPort, TypeParam, WhereClause,
+};
 pub use spade_common::id_tracker;
 use spade_common::{
     id_tracker::{ExprIdTracker, GenericID, GenericIdTracker, ImplIdTracker},
@@ -79,20 +81,6 @@ pub struct Context {
 }
 
 impl Context {
-    fn in_param_context<T>(
-        &mut self,
-        param_ctx: ParamContext,
-        transform: impl FnOnce(&mut Context) -> T,
-    ) -> T {
-        let old_param_ctx = self.param_ctx.clone();
-        self.param_ctx = param_ctx;
-
-        let result = transform(self);
-        self.param_ctx = old_param_ctx;
-
-        result
-    }
-
     fn in_fresh_unit<T>(&mut self, transform: impl FnOnce(&mut Context) -> T) -> T {
         let mut tmp_pipeline_ctx = None;
         let mut tmp_param_ctx = ParamContext::FreeStanding;
@@ -625,34 +613,24 @@ pub enum ParamContext {
 }
 
 fn visit_memory_port_list(
-    l: &Loc<ParameterList>,
+    l: &Loc<Vec<MemoryPort>>,
     ctx: &mut Context,
 ) -> Result<Loc<hir::MemoryPortList>> {
-    let param_list = ctx.in_param_context(ParamContext::MemoryPorts, |ctx| {
-        visit_parameter_list_impl(l, ctx, None, &TypeSpecKind::MemoryPort)
-    })?;
-
+    let mut arg_names = HashSet::default();
     // Add ports to the symtab
-    let ports = param_list
-        .0
+    let ports = l
         .iter()
-        .map(
-            |hir::Parameter {
-                 name: ident,
-                 ty,
-                 no_mangle: _,
-                 // `wire` is allowed for consistency but has no effect,
-                 // memory ports are implicitly handled as `wire` when needed.
-                 wire: _,
-                 field_translator: _,
-             }| {
-                hir::MemoryPort {
-                    name: ctx.symtab.add_local_variable(*ident).at_loc(ident),
-                    ty: ty.clone(),
-                }
-            },
-        )
-        .collect::<Vec<_>>();
+        .map(|MemoryPort { name, clock, ty }| {
+            validate_parameter_name(name, &mut arg_names)?;
+            let ty = visit_type_spec(ty, &TypeSpecKind::MemoryPort, ctx)?;
+
+            Ok(hir::MemoryPort {
+                name: ctx.symtab.add_local_variable(*name).at_loc(name),
+                ty: ty,
+                clock: clock.map_ref(|clock| visit_expression(&clock, ctx)),
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
 
     Ok(hir::MemoryPortList(ports).at_loc(l))
 }
@@ -722,19 +700,7 @@ fn visit_parameter_list_impl(
     };
 
     for (attrs, wire_marker, name, input_type) in &l.args {
-        if name.as_str() == "_" {
-            return Err(Diagnostic::error(name, "Attempted to ignore parameter")
-                .primary_label("Parameters cannot be ignored with `_`")
-                .span_suggest_replace("Consider giving it a name", name, "/* name */"));
-        }
-        if let Some(prev) = arg_names.get(name) {
-            return Err(
-                Diagnostic::error(name, "Multiple arguments with the same name")
-                    .primary_label(format!("{name} later declared here"))
-                    .secondary_label(prev, format!("{name} previously declared here")),
-            );
-        }
-        arg_names.insert(*name);
+        validate_parameter_name(name, &mut arg_names)?;
         let t = visit_type_spec(input_type, kind, ctx)?;
 
         let mut attrs = attrs.clone();
@@ -761,6 +727,26 @@ fn visit_parameter_list_impl(
     }
 
     Ok(hir::ParameterList(result, selfness).at_loc(l))
+}
+
+fn validate_parameter_name(
+    name: &Loc<Identifier>,
+    arg_names: &mut HashSet<Loc<Identifier>>,
+) -> Result<()> {
+    if name.as_str() == "_" {
+        return Err(Diagnostic::error(name, "Attempted to ignore parameter")
+            .primary_label("Parameters cannot be ignored with `_`")
+            .span_suggest_replace("Consider giving it a name", name, "/* name */"));
+    }
+    if let Some(prev) = arg_names.get(name) {
+        return Err(
+            Diagnostic::error(name, "Multiple arguments with the same name")
+                .primary_label(format!("{name} later declared here"))
+                .secondary_label(prev, format!("{name} previously declared here")),
+        );
+    }
+    arg_names.insert(*name);
+    Ok(())
 }
 
 /// Builds a diagnostic for a `#[no_mangle(all)]`-marked unit with a non-unit output type.
