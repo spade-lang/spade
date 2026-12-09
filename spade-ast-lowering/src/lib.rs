@@ -627,7 +627,9 @@ fn visit_memory_port_list(
             Ok(hir::MemoryPort {
                 name: ctx.symtab.add_local_variable(*name).at_loc(name),
                 ty: ty,
-                clock: clock.map_ref(|clock| visit_expression(&clock, ctx)),
+                clock: clock
+                    .as_ref()
+                    .map(|clock| clock.map_ref(|clock| visit_expression(&clock, ctx))),
             })
         })
         .collect::<Result<Vec<_>>>()?;

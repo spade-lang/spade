@@ -6,7 +6,7 @@ use spade_common::{
     name::NameID,
 };
 
-use crate::{Binding, Entity, MirInput, Register, ValueName};
+use crate::{Binding, Entity, MemoryPort, MirInput, Register, ValueName};
 
 /// Mapping from verilog name back to the corresponding NameID
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -144,8 +144,14 @@ pub fn make_names_predictable(e: &mut Entity) -> NameState {
                     ports,
                 } => {
                     state.push(storage);
-                    for (name, _, _) in ports {
-                        state.push(name);
+                    for MemoryPort {
+                        clock: _,
+                        name: value,
+                        ty: _,
+                        kind: _,
+                    } in ports
+                    {
+                        state.push(value);
                     }
                 }
                 crate::Statement::Assert(_) => {}
@@ -228,8 +234,17 @@ pub fn make_names_predictable(e: &mut Entity) -> NameState {
                     ports,
                 } => {
                     *storage = state.get(storage);
-                    for (name, _, _) in ports {
-                        *name = state.get(name);
+                    for MemoryPort {
+                        clock,
+                        name: value,
+                        ty: _,
+                        kind: _,
+                    } in ports
+                    {
+                        if let Some(clock) = clock.as_mut() {
+                            *clock = state.get(clock);
+                        }
+                        *value = state.get(value);
                     }
                 }
                 crate::Statement::Set { target, value } => {

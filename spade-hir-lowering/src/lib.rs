@@ -1067,8 +1067,7 @@ impl StatementLocal for Loc<Statement> {
                     .symtab()
                     .lang_item(hir::symbol_table::LangItem::WoType);
 
-                result.push_anonymous(
-                    mir::Statement::Memory {
+                let main_statement = mir::Statement::Memory {
                         storage: ValueName::Expr(*array_typespec_id).at_loc(self),
                         ty: ctx
                             .types
@@ -1084,6 +1083,13 @@ impl StatementLocal for Loc<Statement> {
                             .0
                             .iter()
                             .map(|port| {
+                                let clock = if let Some(clock) = &port.clock {
+                                    result.append(clock.lower(ctx)?);
+                                    Some(clock.variable(ctx)?)
+                                } else {
+                                    None
+                                };
+
                                 let name = port.name.value_name().at_loc(&port.name);
 
                                 let Some(KnownTypeVar(_, _, params)) = port
@@ -1141,12 +1147,36 @@ impl StatementLocal for Loc<Statement> {
                                     }
                                 };
 
-                                Ok((name, mir_ty, kind))
+                                // Error on latency/clock mismatches
+                                let latency = match &kind {
+                                    MemoryPortKind::Ro(l) => l,
+                                    MemoryPortKind::Wo(l) => l,
+                                };
+                                match (latency.is_zero(), &clock) {
+                                    (true, None) => {},
+                                    (false, Some(_)) => {},
+
+                                    (true, Some(clk)) => {
+                                        return Err(Diagnostic::error(clk, "Unexpected clock for zero latency memory port")
+                                            .primary_label("Unexpected clock")
+                                            .secondary_label(&port.ty, "Since this has 0 latency, it does not use a clock")
+                                            .span_suggest_remove("Consider removing the clock parameter", clk))
+                                    },
+                                    (false, None) => {
+                                        return Err(Diagnostic::error(&port.name, "Expected a clock for memory port")
+                                            .primary_label("Expected a clock for this port")
+                                            .secondary_label(&port.ty, "Since this has non-zero latency, it requires a clock")
+                                        .span_suggest_insert_after("Consider specifying a clock", &port.name, "(/* clk */)"))
+                                    },
+                                }
+
+                                Ok(mir::MemoryPort{ clock, name, ty: mir_ty, kind })
                             })
                             .collect::<Result<Vec<_>>>()?,
                     }
-                    .at_loc(self),
-                )
+                    .at_loc(self);
+
+                result.push_anonymous(main_statement)
             }
             Statement::Register(register) => {
                 let hir::Register {

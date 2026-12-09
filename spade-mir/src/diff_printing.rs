@@ -8,7 +8,7 @@ use itertools::Itertools;
 use rustc_hash::FxHashMap as HashMap;
 use spade_common::id_tracker::ExprID;
 
-use crate::{Binding, MirInput, Register, Statement, ValueName};
+use crate::{Binding, MemoryPort, MirInput, Register, Statement, ValueName};
 use crate::{Entity, diff::VarMap};
 
 pub fn translate_expr(
@@ -158,10 +158,21 @@ where
         } => {
             let ports = ports
                 .iter()
-                .map(|(value, ty, _)| {
-                    let value = translate_val_name(value, lhs_trans, rhs_trans);
-                    format!("{}: {}", value, ty)
-                })
+                .map(
+                    |MemoryPort {
+                         clock,
+                         name,
+                         ty,
+                         kind: _,
+                     }| {
+                        let value = translate_val_name(name, lhs_trans, rhs_trans);
+                        let clock = clock
+                            .as_ref()
+                            .map(|c| format!("({c})"))
+                            .unwrap_or(String::new());
+                        format!("{}{clock}: {}", value, ty)
+                    },
+                )
                 .join("\n");
 
             // Initial contents omitted because they are likely very large

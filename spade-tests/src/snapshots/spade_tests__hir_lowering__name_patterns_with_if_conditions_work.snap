@@ -3,27 +3,27 @@ source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
 entity \uwu ((e, e_n186, int<16>)) -> bool {
-	let e1027: int<16> = Nop()
-	let x_n187: int<16> = Alias(e1027)
+	let e1013: int<16> = Nop()
+	let x_n187: int<16> = Alias(e1013)
 	const e6: int<7> = 6
 	const e7: int<7> = 8
-	let e1038: bool = Eq(e6, e7)
-	let e1036: bool = Alias(e1038)
-	let e5: bool = Alias(e1036)
-	let e1028: bool = Alias(e5)
+	let e1024: bool = Eq(e6, e7)
+	let e1022: bool = Alias(e1024)
+	let e5: bool = Alias(e1022)
+	let e1014: bool = Alias(e5)
 	const e8: bool = true
-	let e1029: int<16> = Nop()
-	let __n188: int<16> = Alias(e1029)
+	let e1015: int<16> = Nop()
+	let __n188: int<16> = Alias(e1015)
 	const e11: int<7> = 0
 	const e12: int<7> = 1
-	let e1044: bool = Eq(e11, e12)
-	let e1042: bool = Alias(e1044)
-	let e10: bool = Alias(e1042)
-	let e1030: bool = Alias(e10)
+	let e1030: bool = Eq(e11, e12)
+	let e1028: bool = Alias(e1030)
+	let e10: bool = Alias(e1028)
+	let e1016: bool = Alias(e10)
 	const e13: bool = false
-	let e1031: int<16> = Nop()
-	let __n189: int<16> = Alias(e1031)
-	const e1032: bool = true
+	let e1017: int<16> = Nop()
+	let __n189: int<16> = Alias(e1017)
+	const e1018: bool = true
 	const e15: bool = false
-	let e2: bool = Match(e_n186, e1027, e1028, e8, e1029, e1030, e13, e1031, e1032, e15)
+	let e2: bool = Match(e_n186, e1013, e1014, e8, e1015, e1016, e13, e1017, e1018, e15)
 } => e2

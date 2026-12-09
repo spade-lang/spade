@@ -237,7 +237,7 @@ impl Statement {
 #[derive(PartialEq, Debug, Clone, Serialize, Deserialize)]
 pub struct MemoryPort {
     pub name: Loc<NameID>,
-    pub clock: Loc<Expression>,
+    pub clock: Option<Loc<Expression>>,
     pub ty: Loc<TypeSpec>,
 }
 

@@ -3,18 +3,18 @@ source: spade-tests/src/inline.rs
 expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | format! (\"{item}\")), \"\\n\")"
 ---
 entity \test () -> () {
-	const e1051: uint<8> = 0
-	let e1055: uint<8> = Nop()
-	let addr_n978: uint<8> = Alias(e1055)
-	const e1056: bool = true
-	const e1053: uint<8> = 0
-	let e1080: bool = Eq(addr_n978, e1053)
-	let e1064: bool = Alias(e1080)
-	let e1052: bool = Alias(e1064)
-	let e1050: bool = Match(e1051, e1055, e1056, e1052)
-	let self_has_value_n979: bool = Alias(e1050)
-	let e1054: () = Nop()
-	let e1048: () = Alias(e1054)
-	let result_n976: () = Alias(e1048)
-	let e22: () = Alias(result_n976)
+	const e1037: uint<8> = 0
+	let e1041: uint<8> = Nop()
+	let addr_n983: uint<8> = Alias(e1041)
+	const e1042: bool = true
+	const e1039: uint<8> = 0
+	let e1066: bool = Eq(addr_n983, e1039)
+	let e1050: bool = Alias(e1066)
+	let e1038: bool = Alias(e1050)
+	let e1036: bool = Match(e1037, e1041, e1042, e1038)
+	let self_has_value_n984: bool = Alias(e1036)
+	let e1040: () = Nop()
+	let e1034: () = Alias(e1040)
+	let result_n981: () = Alias(e1034)
+	let e22: () = Alias(result_n981)
 } => e22

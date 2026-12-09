@@ -6,7 +6,7 @@ use spade_common::location_info::{Loc, WithLocation};
 use spade_common::name::{NameID, Path};
 use spade_diagnostics::diag_anyhow;
 use spade_mir::types::Type;
-use spade_mir::{Binding, Operator, Register, Statement, UnitName, ValueName};
+use spade_mir::{Binding, MemoryPort, Operator, Register, Statement, UnitName, ValueName};
 use spade_typeinference::equation::{KnownTypeVar, TypedExpression};
 use spade_typeinference::{HasType, TypeState};
 
@@ -80,9 +80,23 @@ impl<'a> InlinedStatements<'a> {
                             initial: initial.clone(),
                             ports: ports
                                 .into_iter()
-                                .map(|(name, ty, kind)| {
-                                    (get_final_name(name), ty.clone(), kind.clone())
-                                })
+                                .map(
+                                    |MemoryPort {
+                                         clock,
+                                         name,
+                                         ty,
+                                         kind,
+                                     }| {
+                                        MemoryPort {
+                                            clock: clock
+                                                .as_ref()
+                                                .map(|clock| get_final_name(clock)),
+                                            name: get_final_name(name),
+                                            ty: ty.clone(),
+                                            kind: kind.clone(),
+                                        }
+                                    },
+                                )
                                 .collect(),
                         },
                         Statement::Set { target, value } => Statement::Set {
@@ -284,7 +298,8 @@ fn perform_inlining<'a>(
                                 .mir
                                 .statements
                                 .iter()
-                                .filter_map(|stmt| match &stmt.inner {
+                                .filter_map(|stmt| {
+                                    match &stmt.inner {
                                     Statement::Binding(binding) => Some(vec![(
                                         binding.name.clone(),
                                         name_generator(&binding.name),
@@ -304,7 +319,7 @@ fn perform_inlining<'a>(
                                     } => Some(
                                         ports
                                             .iter()
-                                            .map(|(name, _, _)| {
+                                            .map(|MemoryPort{clock: _, name, ty: _, kind: _}| {
                                                 (name.clone(), name_generator(name))
                                             })
                                             .chain(Some((storage.clone(), name_generator(storage))))
@@ -314,6 +329,7 @@ fn perform_inlining<'a>(
                                     Statement::Assert(_) => None,
                                     Statement::Set { .. } => None,
                                     Statement::Seal { .. } => None,
+                                }
                                 })
                                 .flatten()
                                 .collect::<Vec<_>>();

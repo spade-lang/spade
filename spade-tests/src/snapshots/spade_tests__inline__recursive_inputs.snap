@@ -5,14 +5,14 @@ expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | for
 entity \test () -> uint<9> {
 	const e14: uint<8> = 1
 	let val_n192: uint<8> = Alias(e14)
-	const e1036: uint<8> = 2
-	let e1039: uint<9> = UnsignedAdd(val_n192, e1036)
-	let e1035: uint<9> = Alias(e1039)
-	let e16: uint<9> = Alias(e1035)
+	const e1022: uint<8> = 2
+	let e1025: uint<9> = UnsignedAdd(val_n192, e1022)
+	let e1021: uint<9> = Alias(e1025)
+	let e16: uint<9> = Alias(e1021)
 } => e16
 entity \test_inner () -> uint<9> {
 	const e7: uint<8> = 0
 	const e8: uint<8> = 1
-	let e1033: uint<9> = UnsignedAdd(e7, e8)
-	let e6: uint<9> = Alias(e1033)
+	let e1019: uint<9> = UnsignedAdd(e7, e8)
+	let e6: uint<9> = Alias(e1019)
 } => e6

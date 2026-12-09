@@ -58,7 +58,7 @@ pub entity dp_bram<#uint W, D, #uint C>(write_clk: clock, read_clk: clock) -> (W
         Some(data) => Some((write_addr.0, data)),
     };
 
-    write_port.write(write_clk, write_req);
+    write_port.write(write_req);
 
     let read_addr = port();
     let read_data = read_port.inst(1) read(read_clk, Some(read_addr.0));
@@ -77,7 +77,7 @@ pub entity dp_bram<#uint W, D, #uint C>(write_clk: clock, read_clk: clock) -> (W
 
 /// A dual port block RAM that supports read and write ports being in different domains.
 /// If writes and reads happen to the same address, the behaviour is undefined.
-pub entity simple_dual_port_ram<T, #uint N>(write_clk: clock, read_clk: clock) -> (Ro<T, N, 1>, Wo<T, N, 1>) {
+pub entity simple_dual_port_ram<T, #uint N>(read_clk: clock, write_clk: clock) -> (Ro<T, N, 1>, Wo<T, N, 1>) {
     memory: [T; N] {
         read_port(read_clk): Ro<_, _, 1>,
         write_port(write_clk): Wo<_, _, 1>,
@@ -207,7 +207,7 @@ mod fifo_impl {
             _ => None,
         };
 
-        mem.write(write_clk, req);
+        mem.write(req);
 
         set from_w.write_ptr = write_ptr;
         FifoWrite {

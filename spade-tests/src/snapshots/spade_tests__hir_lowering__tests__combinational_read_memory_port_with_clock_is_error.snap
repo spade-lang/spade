@@ -1,0 +1,24 @@
+---
+source: spade-tests/src/hir_lowering.rs
+---
+entity test(clk: clock) {
+    memory {
+        r(clk): std::mem::Ro<bool, 8, 0>,
+    };
+
+    let _ = r.read_comb(None);
+}
+
+
+error: Unexpected clock for zero latency memory port
+  ┌─ testinput:3:10
+  │
+3 │         r(clk): std::mem::Ro<bool, 8, 0>,
+  │          ^^^^^  ------------------------ Since this has 0 latency, it does not use a clock
+  │          │       
+  │          Unexpected clock
+  │
+  = Consider removing the clock parameter
+  │
+3 │         r(clk): std::mem::Ro<bool, 8, 0>,
+  │          -----

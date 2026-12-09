@@ -5,8 +5,8 @@ expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | for
 entity \test ((o0, o0_n186, inv (enum option [], option [uint<8>]))) -> () {
 	let e3: enum option [], option [uint<8>] = ConstructEnum(0)()
 	set o0_n186 = e3
-	let e1020: () = Nop()
-	let e1018: () = Alias(e1020)
-	let e4: () = Alias(e1018)
+	let e1006: () = Nop()
+	let e1004: () = Alias(e1006)
+	let e4: () = Alias(e1004)
 	let e1: () = Nop()
 } => e1

@@ -883,15 +883,14 @@ pub struct Unit {
 
 // FIXME: This shares structural similarity with ParameterList and was previously using
 // the same code as those. With the addition of explicit clocks, that's no longer possible
-// but in the future when we have implicit clocks throuhgout the language, we can consider
+// but in the future when we have implicit clocks throughout the language, we can consider
 // re-merging them
 #[derive(PartialEq, Debug, Clone)]
 pub struct MemoryPort {
     pub name: Loc<Identifier>,
-    pub clock: Loc<Expression>,
+    pub clock: Option<Loc<Expression>>,
     pub ty: Loc<TypeSpec>,
 }
-
 
 #[derive(PartialEq, Debug, Clone)]
 pub struct Memory {

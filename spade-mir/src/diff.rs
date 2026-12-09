@@ -1,7 +1,7 @@
 use rustc_hash::FxHashMap as HashMap;
 use spade_common::{id_tracker::ExprID, location_info::Loc};
 
-use crate::{Entity, MirInput, Register, Statement, ValueName};
+use crate::{Entity, MemoryPort, MirInput, Register, Statement, ValueName};
 macro_rules! check {
     ($cond:expr) => {
         if !($cond) {
@@ -199,8 +199,28 @@ fn compare_statements(s1: &Statement, s2: &Statement, var_map: &mut VarMap) -> b
                 _ => return false,
             }
 
-            for ((name1, ty1, _), (name2, ty2, _)) in ports1.iter().zip(ports2) {
+            for (
+                MemoryPort {
+                    clock: clock1,
+                    name: name1,
+                    ty: _,
+                    kind: _,
+                },
+                MemoryPort {
+                    clock: clock2,
+                    name: name2,
+                    ty: _,
+                    kind: _,
+                },
+            ) in ports1.iter().zip(ports2)
+            {
                 check_name!(name1, name2);
+
+                match (clock1, clock2) {
+                    (Some(clock1), Some(clock2)) => check_name!(clock1, clock2),
+                    (None, None) => {}
+                    _ => return false,
+                }
 
                 if ty1 != ty2 {
                     return false;
@@ -286,7 +306,21 @@ fn populate_var_map(
             }
             (Statement::Register(_), _) => Err(()),
             (Statement::Memory { ports: p1, .. }, Statement::Memory { ports: p2, .. }) => {
-                for ((name1, _, _), (name2, _, _)) in p1.iter().zip(p2) {
+                for (
+                    MemoryPort {
+                        clock: _,
+                        name: name1,
+                        ty: _,
+                        kind: _,
+                    },
+                    MemoryPort {
+                        clock: _,
+                        name: name2,
+                        ty: _,
+                        kind: _,
+                    },
+                ) in p1.iter().zip(p2)
+                {
                     var_map.try_update_name(name1, name2)?;
                 }
 

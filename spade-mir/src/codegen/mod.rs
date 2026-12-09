@@ -20,8 +20,8 @@ use crate::verilog::{
     self, assign, index, localparam_size_spec, logic, logic_array, size_spec, slice,
 };
 use crate::{
-    Binding, ConstantValue, Entity, MemoryPortKind, MirInput, Operator, ParamName, Statement,
-    ValueName, enum_util,
+    Binding, ConstantValue, Entity, MemoryPort, MemoryPortKind, MirInput, Operator, ParamName,
+    Statement, ValueName, enum_util,
 };
 
 pub mod util;
@@ -188,7 +188,13 @@ fn statement_declaration(
             let mem_name = storage.var_name();
             let mut port_snippets = vec![];
 
-            for (name, ty, _) in ports {
+            for MemoryPort {
+                clock: _,
+                name,
+                ty,
+                kind: _,
+            } in ports
+            {
                 // Forward size may be zero (for write-only ports where no data is produced)
                 if ty.size() > BigUint::zero() {
                     port_snippets.push(
@@ -1453,7 +1459,13 @@ fn statement_code(statement: &Statement, ctx: &mut Context) -> Code {
 
             let mut accessors = vec![];
 
-            for (name, ty, kind) in ports {
+            for MemoryPort {
+                clock,
+                name,
+                ty,
+                kind,
+            } in ports
+            {
                 let var = name.var_name();
                 let back_var = name.backward_var_name();
 
@@ -1464,32 +1476,30 @@ fn statement_code(statement: &Statement, ctx: &mut Context) -> Code {
                     MemoryPortKind::Ro(latency) => {
                         // valid + d_out
                         assert_eq!(width, 1usize + &elem_width);
-                        // clk + re + addr
-                        assert_eq!(back_width, 1usize + 1usize + addr_width.to_biguint());
+                        // re + addr
+                        assert_eq!(back_width, 1usize + addr_width.to_biguint());
 
-                        let clk = index(&back_width, &(&back_width - 1usize));
-                        let re = index(&back_width, &(&back_width - 2usize));
-                        let addr = slice(&back_width, &(&back_width - 3usize), &BigUint::ZERO);
+                        let re = index(&back_width, &(&back_width - 1usize));
+                        let addr = slice(&back_width, &(&back_width - 2usize), &BigUint::ZERO);
 
                         let valid = index(&width, &(&width - 1usize));
                         let d_out = slice(&width, &(&width - 2usize), &BigUint::ZERO);
 
-                        (Some((latency, clk, re, addr, valid, d_out)), None)
+                        (Some((latency, re, addr, valid, d_out)), None)
                     }
                     MemoryPortKind::Wo(latency) => {
-                        // clk + we + addr + d_in
-                        assert_eq!(back_width, 1 + 1 + addr_width + &elem_width);
+                        // we + addr + d_in
+                        assert_eq!(back_width, 1 + addr_width + &elem_width);
 
-                        let clk = index(&back_width, &(&back_width - 1usize));
-                        let we = index(&back_width, &(&back_width - 2usize));
-                        let addr = slice(&back_width, &(&back_width - 3usize), &elem_width);
+                        let we = index(&back_width, &(&back_width - 1usize));
+                        let addr = slice(&back_width, &(&back_width - 2usize), &elem_width);
                         let d_in = slice(&back_width, &(&elem_width - 1usize), &BigUint::ZERO);
 
-                        (None, Some((latency, clk, we, addr, d_in)))
+                        (None, Some((latency, we, addr, d_in)))
                     }
                 };
 
-                if let Some((latency, clk, re, addr, valid, d_out)) = read_info {
+                if let Some((latency, re, addr, valid, d_out)) = read_info {
                     let code = if latency.is_zero() {
                         code! {
                             [0] format!("assign {var}{valid} = {back_var}{re} ? 1'b1 : 1'b0;");
@@ -1497,8 +1507,11 @@ fn statement_code(statement: &Statement, ctx: &mut Context) -> Code {
                         }
                     } else {
                         // FIXME: support memory latencies greater than one
+                        let clock = clock
+                            .as_ref()
+                            .expect("Found clockless non-zero latency memory port");
                         code! {
-                            [0] format!("always @(posedge {back_var}{clk}) begin");
+                            [0] format!("always @(posedge {clock}) begin");
                             [1]     format!("if ({back_var}{re}) begin");
                             [2]         format!("{var}{valid} <= 1'b1;");
                             [2]         format!("{var}{d_out} <= {mem_name}[{back_var}{addr}];");
@@ -1513,10 +1526,13 @@ fn statement_code(statement: &Statement, ctx: &mut Context) -> Code {
                     accessors.push(code.to_string());
                 }
 
-                if let Some((_latency, clk, we, addr, d_in)) = write_info {
+                if let Some((_latency, we, addr, d_in)) = write_info {
                     // FIXME: support memory latencies greater than one
+                    let clock = clock
+                        .as_ref()
+                        .expect("Found clockless non-zero latency write port");
                     let code = code! {
-                        [0] format!("always @(posedge {back_var}{clk}) begin");
+                        [0] format!("always @(posedge {clock}) begin");
                         [1]     format!("if ({back_var}{we}) begin");
                         [2]         format!("{mem_name}[{back_var}{addr}] <= {back_var}{d_in};");
                         [1]     "end";

@@ -86,16 +86,21 @@ impl KeywordPeekingParser<Loc<Statement>> for MemoryParser {
                     |s| {
                         let name = s.identifier()?;
 
-                        s.eat(&TokenKind::OpenParen).map_err(|d| {
-                            d.help("Every memory port needs a clock which is written between `()`")
-                        })?;
-                        let clock = s.expression(ExprBraces::Allow)?;
-                        s.eat(&TokenKind::CloseParen)?;
+                        let clock = if let Some(start) = s.peek_and_eat(&TokenKind::OpenParen)? {
+                            let clock = s.expression(ExprBraces::Allow)?;
+                            let end = s.eat(&TokenKind::CloseParen)?;
+                            // NOTE: the loc here includes the () to make the suggestion to remove
+                            // the clock easier to write, but it will be slightly off for diagnostics
+                            // which report errors with the clock itself. If this turns out to be an issue,
+                            // using 2 layers of Loc is probably the right approach
+                            Some(clock.inner.between(s.file_id(), &start, &end))
+                        } else {
+                            None
+                        };
 
-                        s.eat(&TokenKind::Colon)
-                            .map_err(|d| {
-                                d.help("Each memory port needs a type which is written after `:`")
-                            })?;
+                        s.eat(&TokenKind::Colon).map_err(|d| {
+                            d.help("Each memory port needs a type which is written after `:`")
+                        })?;
                         let ty = s.type_spec(false)?;
 
                         Ok(MemoryPort { name, clock, ty })

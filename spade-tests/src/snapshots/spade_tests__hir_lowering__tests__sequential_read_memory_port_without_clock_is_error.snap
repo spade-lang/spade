@@ -1,0 +1,24 @@
+---
+source: spade-tests/src/hir_lowering.rs
+---
+entity test(clk: clock) {
+    memory {
+        r: std::mem::Ro<bool, 8, 1>,
+    };
+
+    let _ = r.inst(1) read(clk, None);
+}
+
+
+error: Expected a clock for memory port
+  ┌─ testinput:3:9
+  │
+3 │         r: std::mem::Ro<bool, 8, 1>,
+  │         ^  ------------------------ Since this has non-zero latency, it requires a clock
+  │         │   
+  │         Expected a clock for this port
+  │
+  = Consider specifying a clock
+  │
+3 │         r(/* clk */): std::mem::Ro<bool, 8, 1>,
+  │          +++++++++++
