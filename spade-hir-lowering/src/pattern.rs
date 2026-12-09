@@ -134,9 +134,7 @@ pub(crate) fn split_wildcard(
             spade_types::PrimitiveType::Tri => vec![],
             // Special types for which there are no constructors which makes matching
             // on them impossible
-            spade_types::PrimitiveType::Clock
-            | spade_types::PrimitiveType::Memory
-            | spade_types::PrimitiveType::InOut => vec![],
+            spade_types::PrimitiveType::Clock | spade_types::PrimitiveType::InOut => vec![],
         },
         ConcreteType::Backward(_) => vec![Constructor::Single],
         ConcreteType::CopyView(_) => vec![Constructor::Single],

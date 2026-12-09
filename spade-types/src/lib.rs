@@ -15,7 +15,6 @@ pub enum PrimitiveType {
     Clock,
     Bool,
     Tri,
-    Memory,
     InOut,
 }
 
@@ -27,7 +26,6 @@ impl std::fmt::Display for PrimitiveType {
             PrimitiveType::Clock => "clock",
             PrimitiveType::Bool => "bool",
             PrimitiveType::Tri => "tri",
-            PrimitiveType::Memory => "Memory",
             PrimitiveType::InOut => "inout",
         };
         write!(f, "{str}")

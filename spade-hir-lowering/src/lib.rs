@@ -274,16 +274,6 @@ impl MirLowerable for ConcreteType {
                 t => unreachable!("{:?} is an invalid generic parameter for an integer", t),
             },
             CType::Single {
-                base: PrimitiveType::Memory,
-                params,
-            } => match params.as_slice() {
-                [inner, CType::Integer(length)] => Type::Memory {
-                    inner: Box::new(inner.to_mir_type()),
-                    length: length.to_biguint().expect("Found negative uint "),
-                },
-                t => unreachable!("{:?} is an invalid generic parameter for a memory", t),
-            },
-            CType::Single {
                 base: PrimitiveType::InOut,
                 params,
             } => match params.as_slice() {

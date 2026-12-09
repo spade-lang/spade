@@ -295,10 +295,6 @@ pub fn inner_translate_value(result: &mut String, in_value: &[Value], t: &Concre
             translate_unsigned_int(&value).write_to(result);
         }
         ConcreteType::Single {
-            base: PrimitiveType::Memory,
-            params: _,
-        } => *result += "memory",
-        ConcreteType::Single {
             base: PrimitiveType::InOut,
             params,
         } => match params.as_slice() {

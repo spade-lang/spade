@@ -164,9 +164,7 @@ impl TyExt for Loc<TypeDeclaration> {
                 spade_types::PrimitiveType::Clock => None,
                 spade_types::PrimitiveType::Tri => None,
 
-                spade_types::PrimitiveType::Memory | spade_types::PrimitiveType::InOut => {
-                    Some(CopyWitness::Here(self.loc()))
-                }
+                spade_types::PrimitiveType::InOut => Some(CopyWitness::Here(self.loc())),
             },
             spade_hir::TypeDeclKind::Struct(s) => {
                 let Struct {
@@ -209,7 +207,6 @@ impl TyExt for Loc<TypeDeclaration> {
 
                 spade_types::PrimitiveType::Clock
                 | spade_types::PrimitiveType::Tri
-                | spade_types::PrimitiveType::Memory
                 | spade_types::PrimitiveType::InOut => Some(DataWitness::Here(self.loc())),
             },
             spade_hir::TypeDeclKind::Struct(s) => {

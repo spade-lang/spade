@@ -2,40 +2,6 @@ pub use core::mem::{Ro, Wo};
 
 use lib::cdc as cdc;
 
-/// Define a memory where values are written on the rising edge of the clock.
-/// Reads can occur asynchronously with the `read_mem` function. If Clocked reads
-/// should be used, the read result should be placed in a register
-///
-/// The write array defines all the write ports to the memory. It consists of a
-/// `write enable`, `address` and `data` field. When WE is enabled, data is written
-/// to address. Otherwise no change takes effect
-/// NOTE: We when possible, we should make compute AddrWidth from NumElements
-#[deprecated = "Use a `memory` declaration instead"]
-#[spadec_intrinsic]
-pub entity clocked_memory<#uint NumElements, #uint WritePorts, #uint AddrWidth, D>(
-    clk: clock,
-    writes: [(bool, uint<AddrWidth>, D); WritePorts],
-) -> Memory<D, NumElements>;
-
-
-/// Same as `clocked_memory` but initializes the memory with the values specified in `initial_values`.
-/// The initial values must be evaluatable at compile time, otherwise an error is thrown
-#[deprecated = "Use a `memory` declaration instead"]
-#[spadec_intrinsic]
-pub entity clocked_memory_init<#uint NumElements, #uint WritePorts, #uint AddrWidth, D>(
-    clk: clock,
-    writes: [(bool, uint<AddrWidth>, D); WritePorts],
-    initial_values: [D; NumElements]
-) -> Memory<D, NumElements>;
-
-/// Get the value out of a memory
-#[spadec_intrinsic]
-pub entity read_memory<#uint AddrWidth, D, #uint NumElements> (
-    mem: Memory<D, NumElements>,
-    addr: uint<AddrWidth>
-) -> D;
-
-
 pub struct WritePort<#uint W, D> {
     addr: inv uint<W>,
     write: inv Option<D>,

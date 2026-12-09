@@ -105,19 +105,6 @@ pub fn populate_symtab(symtab: &mut SymbolTable, item_list: &mut ItemList) {
         PrimitiveType::Int,
         false,
     );
-    add_type(
-        "Memory",
-        vec![
-            GenericArg::TypeName {
-                name: Identifier::intern("D"),
-                traits: vec![],
-            }
-            .nowhere(),
-            GenericArg::uint(Identifier::intern("AddrWidth")).nowhere(),
-        ],
-        PrimitiveType::Memory,
-        false,
-    );
     add_type("clock", vec![], PrimitiveType::Clock, false);
     add_type("bool", vec![], PrimitiveType::Bool, false);
     add_type("tri", vec![], PrimitiveType::Tri, false);

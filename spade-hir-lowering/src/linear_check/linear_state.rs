@@ -86,8 +86,7 @@ pub fn is_linear(ty: &ConcreteType) -> bool {
             | spade_types::PrimitiveType::Uint
             | spade_types::PrimitiveType::Clock
             | spade_types::PrimitiveType::Bool
-            | spade_types::PrimitiveType::Tri
-            | spade_types::PrimitiveType::Memory => false,
+            | spade_types::PrimitiveType::Tri => false,
             // Since the intended use case for this type is only to propagate IO pins
             // we'll make it linear to avoid confusing conflicts
             spade_types::PrimitiveType::InOut => true,
@@ -425,7 +424,6 @@ fn build_linear_tree(source_loc: Loc<()>, ty: &ConcreteType, depth: u64) -> Line
                 spade_types::PrimitiveType::Clock => false,
                 spade_types::PrimitiveType::Bool => false,
                 spade_types::PrimitiveType::Tri => false,
-                spade_types::PrimitiveType::Memory => false,
                 spade_types::PrimitiveType::InOut => true,
             };
             LinearTree::leaf(is_linear, depth)
