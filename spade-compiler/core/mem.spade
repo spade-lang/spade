@@ -24,7 +24,6 @@ type Addr<#uint N> = uint<{uint::bits_for(N - 1)}>;
 
 /// Read-only memory port.
 pub struct Ro<T, #uint N, #uint Latency> {
-    clk: inv clock,
     req: inv Option<Addr<N>>,
     res: Option<T>,
 }
@@ -33,7 +32,6 @@ impl<T, #uint N, #uint Latency> Port<T, N> for Ro<T, N, Latency> {}
 
 impl<T, #uint N> Ro<T, N, 0> {
     pub fn read_comb(self, req: Option<Addr<N>>) -> Option<T> {
-        set self.clk = unsafe { lib::conv::transmute(undef::<bool>()) };
         set self.req = req;
 
         self.res
@@ -41,9 +39,12 @@ impl<T, #uint N> Ro<T, N, 0> {
 }
 
 impl<T, #uint N, #uint Latency> Ro<T, N, Latency> {
+    /// Read a value from a specified address
+    ///
+    /// *NOTE*: The clock passed to this method must be the same clock as the one attached to
+    /// the port in the memory definition
     pub pipeline({Latency}) read(wire self, clk: clock, req: Option<Addr<N>>) -> Option<T> {
         let wire res = self.res;
-        set self.clk = clk;
         set self.req = req;
 
     reg * Latency;
@@ -53,15 +54,18 @@ impl<T, #uint N, #uint Latency> Ro<T, N, Latency> {
 
 /// Write-only memory port.
 pub struct Wo<T, #uint N, #uint W> {
-    clk: inv clock,
     req: inv Option<(Addr<N>, T)>,
 }
 
 impl<T, #uint N, #uint Latency> Port<T, N> for Wo<T, N, Latency> {}
 
 impl<T, #uint N, #uint Latency> Wo<T, N, Latency> where Latency > 0 {
-    pub fn write(self, clk: clock, req: Option<(Addr<N>, T)>) {
-        set self.clk = clk;
+    /// Write a value to a specific address.
+    ///
+    /// When `req` is `Some((addr, value))`, write `value` to `addr` in the memory
+    ///
+    /// *NOTE*: This must be done in the same clock domain as the port of the memory.
+    pub fn write(self, req: Option<(Addr<N>, T)>) {
         set self.req = req;
     }
 }

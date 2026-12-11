@@ -3,28 +3,28 @@ source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
 entity \uwu ((e, e_n186, bool)) -> bool {
-	let e1027: bool = Nop()
-	let e4: bool = Alias(e1027)
+	let e1013: bool = Nop()
+	let e4: bool = Alias(e1013)
 	const e6: int<7> = 6
 	const e7: int<7> = 8
-	let e1039: bool = Eq(e6, e7)
-	let e1037: bool = Alias(e1039)
-	let e5: bool = Alias(e1037)
-	let e1028: bool = LogicalAnd(e1027, e5)
+	let e1025: bool = Eq(e6, e7)
+	let e1023: bool = Alias(e1025)
+	let e5: bool = Alias(e1023)
+	let e1014: bool = LogicalAnd(e1013, e5)
 	const e8: bool = true
-	let e1029: bool = Nop()
-	let e9: bool = Alias(e1029)
+	let e1015: bool = Nop()
+	let e9: bool = Alias(e1015)
 	const e11: int<7> = 0
 	const e12: int<7> = 1
-	let e1045: bool = Eq(e11, e12)
-	let e1043: bool = Alias(e1045)
-	let e10: bool = Alias(e1043)
-	let e1031: bool = LogicalNot(e1029)
-	let e1030: bool = LogicalAnd(e1031, e10)
+	let e1031: bool = Eq(e11, e12)
+	let e1029: bool = Alias(e1031)
+	let e10: bool = Alias(e1029)
+	let e1017: bool = LogicalNot(e1015)
+	let e1016: bool = LogicalAnd(e1017, e10)
 	const e13: bool = false
-	let e1032: bool = Nop()
-	let __n187: bool = Alias(e1032)
-	const e1033: bool = true
+	let e1018: bool = Nop()
+	let __n187: bool = Alias(e1018)
+	const e1019: bool = true
 	const e15: bool = false
-	let e2: bool = Match(e_n186, e1027, e1028, e8, e1029, e1030, e13, e1032, e1033, e15)
+	let e2: bool = Match(e_n186, e1013, e1014, e8, e1015, e1016, e13, e1018, e1019, e15)
 } => e2

@@ -491,14 +491,23 @@ pub enum MemoryPortKind {
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub struct MemoryPort {
+    pub clock: Option<Loc<ValueName>>,
+    pub name: Loc<ValueName>,
+    pub ty: Type,
+    pub kind: MemoryPortKind,
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum Statement {
     Binding(Binding),
     Register(Register),
     Memory {
         storage: Loc<ValueName>,
+        // The type of the backing array
         ty: Type,
         initial: Option<Vec<Vec<Loc<Statement>>>>,
-        ports: Vec<(Loc<ValueName>, Type, MemoryPortKind)>,
+        ports: Vec<MemoryPort>,
     },
     /// A constant expression with the specified ID and value
     Constant(Loc<ValueName>, Type, ConstantValue),
@@ -531,7 +540,21 @@ impl std::fmt::Display for Statement {
             } => {
                 let ports = ports
                     .iter()
-                    .map(|(value, ty, _)| format!("{}: {}", value, ty))
+                    .map(
+                        |MemoryPort {
+                             clock,
+                             name: value,
+                             ty,
+                             kind: _,
+                         }| {
+                            let clock = clock
+                                .as_ref()
+                                .map(|c| format!("({c})"))
+                                .unwrap_or(String::new());
+
+                            format!("{}{clock}: {}", value, ty)
+                        },
+                    )
                     .join("\n");
 
                 // Initial contents omitted because they are likely very large

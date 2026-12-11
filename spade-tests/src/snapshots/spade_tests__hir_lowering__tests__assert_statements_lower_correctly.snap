@@ -3,8 +3,8 @@ source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
 entity \name ((x, x_n186, int<16>), (y, y_n187, int<16>)) -> int<16> {
-	let e1021: bool = Eq(x_n186, y_n187)
-	let e1019: bool = Alias(e1021)
-	let e2: bool = Alias(e1019)
+	let e1007: bool = Eq(x_n186, y_n187)
+	let e1005: bool = Alias(e1007)
+	let e2: bool = Alias(e1005)
 	assert e2
 } => x_n186

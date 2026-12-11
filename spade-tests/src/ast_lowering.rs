@@ -2732,9 +2732,9 @@ snapshot_error! {
 snapshot_error! {
     memory_port_cannot_be_ignored,
     r#"
-    entity test() {
+    entity test(clk: clock) {
         memory {
-            _: core::mem::Ro<bool, 128, 0>,
+            _ (clk): core::mem::Ro<bool, 128, 0>,
         };
     }
     "#

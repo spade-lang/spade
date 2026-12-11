@@ -42,7 +42,7 @@ use spade_common::name::{Identifier, NameID, Path, PathSegment};
 use spade_hir::param_util::{Argument, match_args_with_params};
 use spade_hir::symbol_table::{LangItem, Patternable, PatternableKind, SymbolTable, TypeSymbol};
 use spade_hir::{
-    self as hir, ConstGenericWithId, Generic, ImplTarget, Input, Memory, PatternKind,
+    self as hir, ConstGenericWithId, Generic, ImplTarget, Input, Memory, MemoryPort, PatternKind,
     PipelineLatency, TypeDeclaration,
 };
 use spade_hir::{
@@ -2825,7 +2825,12 @@ impl TypeState {
             self.unify_expression_generic_error(initial, &array, ctx)?;
         }
 
-        for entry in &mem.ports.0 {
+        for MemoryPort {
+            name,
+            clock,
+            ty: type_spec,
+        } in &mem.ports.0
+        {
             let port_trait = TraitReq {
                 name: TraitName::Named(
                     None,
@@ -2837,15 +2842,24 @@ impl TypeState {
                 type_params: vec![elem, size],
             };
 
+            if let Some(clock) = clock {
+                let t_clock = self.new_generic_any();
+                self.add_equation(TypedExpression::Id(clock.id), t_clock);
+                clock
+                    .unify_with(&self.t_clock(clock.loc(), ctx.symtab), self)
+                    .commit(self, ctx)
+                    .into_default_diagnostic(clock, self)?;
+            }
+
             let traits = TraitList::from_vec(vec![port_trait.at_loc(&mem.keyword)]);
             let port = self.new_generic_with_traits(mem.keyword, traits);
-            let ty = self.type_var_from_hir(entry.ty.loc(), &entry.ty, generic_list, ctx)?;
+            let ty = self.type_var_from_hir(type_spec.loc(), &type_spec, generic_list, ctx)?;
 
             self.unify(&ty, &port, ctx)
-                .into_default_diagnostic(entry.ty.loc(), self)?;
+                .into_default_diagnostic(type_spec.loc(), self)?;
 
             self.add_equation(
-                TypedExpression::Name(entry.name.inner.clone()),
+                TypedExpression::Name(name.inner.clone()),
                 port.get_type(self),
             );
         }

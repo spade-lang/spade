@@ -6,9 +6,9 @@ entity \test () -> () {
 	let e2: {} = ConstructTuple()
 	let x_n186: {} = Alias(e2)
 	let e9: () = ConstructTuple()
-	let e7: () = Instance(\impl#0::call[976] )(x_n186, e9)
+	let e7: () = Instance(\impl#0::call[981] )(x_n186, e9)
 	let e1: () = Nop()
 } => e1
-entity \impl#0::call[976] ((self, self_n193, {}), (args, args_n194, ())) -> () {
+entity \impl#0::call[981] ((self, self_n193, {}), (args, args_n194, ())) -> () {
 	let e3: () = Nop()
 } => e3

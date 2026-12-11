@@ -1,5 +1,5 @@
 use spade_ast::{
-    AttributeList, Binding, Expression, Memory, Register, Statement, token::TokenKind,
+    AttributeList, Binding, Expression, Memory, MemoryPort, Register, Statement, token::TokenKind,
 };
 use spade_common::{
     location_info::{AsLabel, Loc, WithLocation, lspan},
@@ -9,8 +9,10 @@ use spade_diagnostics::{Diagnostic, diag_bail};
 use spade_macros::trace_parser;
 
 use crate::{
-    ExprBraces, KeywordPeekingParser, ParseStackEntry, Parser, Token, error::Result,
-    item_type::UnitKindLocal, peek_for,
+    ExprBraces, KeywordPeekingParser, ParseStackEntry, Parser, Token,
+    error::{CSErrorTransformations, Result},
+    item_type::UnitKindLocal,
+    peek_for,
 };
 
 pub(crate) struct BindingParser {}
@@ -79,7 +81,34 @@ impl KeywordPeekingParser<Loc<Statement>> for MemoryParser {
 
         let (members, members_loc) = parser.surrounded(
             &TokenKind::OpenBrace,
-            Parser::type_parameter_list,
+            |s| {
+                s.comma_separated(
+                    |s| {
+                        let name = s.identifier()?;
+
+                        let clock = if let Some(start) = s.peek_and_eat(&TokenKind::OpenParen)? {
+                            let clock = s.expression(ExprBraces::Allow)?;
+                            let end = s.eat(&TokenKind::CloseParen)?;
+                            // NOTE: the loc here includes the () to make the suggestion to remove
+                            // the clock easier to write, but it will be slightly off for diagnostics
+                            // which report errors with the clock itself. If this turns out to be an issue,
+                            // using 2 layers of Loc is probably the right approach
+                            Some(clock.inner.between(s.file_id(), &start, &end))
+                        } else {
+                            None
+                        };
+
+                        s.eat(&TokenKind::Colon).map_err(|d| {
+                            d.help("Each memory port needs a type which is written after `:`")
+                        })?;
+                        let ty = s.type_spec(false)?;
+
+                        Ok(MemoryPort { name, clock, ty })
+                    },
+                    &TokenKind::CloseBrace,
+                )
+                .no_context()
+            },
             &TokenKind::CloseBrace,
         )?;
 

@@ -46,8 +46,8 @@ reg;
 #[deprecated = "Use `std::mem::simple_dual_port_ram` instead"]
 pub entity dp_bram<#uint W, D, #uint C>(write_clk: clock, read_clk: clock) -> (WritePort<W, D>, ReadPort<W, D>) {
     memory: [D; C] {
-        read_port: Ro<_, _, 1>,
-        write_port: Wo<_, _, 1>,
+        read_port(read_clk): Ro<_, _, 1>,
+        write_port(write_clk): Wo<_, _, 1>,
     };
 
     let write_addr = port();
@@ -58,7 +58,7 @@ pub entity dp_bram<#uint W, D, #uint C>(write_clk: clock, read_clk: clock) -> (W
         Some(data) => Some((write_addr.0, data)),
     };
 
-    write_port.write(write_clk, write_req);
+    write_port.write(write_req);
 
     let read_addr = port();
     let read_data = read_port.inst(1) read(read_clk, Some(read_addr.0));
@@ -77,10 +77,10 @@ pub entity dp_bram<#uint W, D, #uint C>(write_clk: clock, read_clk: clock) -> (W
 
 /// A dual port block RAM that supports read and write ports being in different domains.
 /// If writes and reads happen to the same address, the behaviour is undefined.
-pub entity simple_dual_port_ram<T, #uint N>() -> (Ro<T, N, 1>, Wo<T, N, 1>) {
+pub entity simple_dual_port_ram<T, #uint N>(read_clk: clock, write_clk: clock) -> (Ro<T, N, 1>, Wo<T, N, 1>) {
     memory: [T; N] {
-        read_port: Ro<_, _, 1>,
-        write_port: Wo<_, _, 1>,
+        read_port(read_clk): Ro<_, _, 1>,
+        write_port(write_clk): Wo<_, _, 1>,
     };
 
     (read_port, write_port)
@@ -207,7 +207,7 @@ mod fifo_impl {
             _ => None,
         };
 
-        mem.write(write_clk, req);
+        mem.write(req);
 
         set from_w.write_ptr = write_ptr;
         FifoWrite {
@@ -226,7 +226,7 @@ pub entity fifo<Data, #uint NumElements>(
 ) -> (FifoWrite<Data>, FifoRead<{uint::bits_for(NumElements)}, Data>)
 where NumElements == 1 << uint::bits_for(NumElements - 1) else "Number of elements must be a power of two"
 {
-    let (read_port, write_port) = inst simple_dual_port_ram::<Data, NumElements>();
+    let (read_port, write_port) = inst simple_dual_port_ram::<Data, NumElements>(write_clk:, read_clk:);
 
     let (from_w, to_w) = port();
 

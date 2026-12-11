@@ -1,4 +1,4 @@
-use crate::{Entity, MirInput, Statement, ValueName, types::Type};
+use crate::{Entity, MemoryPort, MirInput, Statement, ValueName, types::Type};
 use rustc_hash::FxHashMap as HashMap;
 use spade_common::location_info::Loc;
 
@@ -51,7 +51,13 @@ impl MirTypeList {
                     initial: _,
                     ports,
                 } => {
-                    for (name, ty, _) in ports {
+                    for MemoryPort {
+                        clock: _,
+                        name,
+                        ty,
+                        kind: _,
+                    } in ports
+                    {
                         self.inner.insert(name.inner.clone(), ty.clone());
                     }
                 }

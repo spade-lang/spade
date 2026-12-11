@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use crate::{Entity, MirInput, Operator, Register, Statement, ValueName};
+use crate::{Entity, MemoryPort, MirInput, Operator, Register, Statement, ValueName};
 use itertools::Itertools;
 use num::BigUint;
 use rustc_hash::{FxHashMap as HashMap, FxHashSet as HashSet};
@@ -168,7 +168,16 @@ pub fn flatten_aliases(entity: &mut Entity) {
                 initial: _,
                 ports,
             } => {
-                for (name, _, _) in ports {
+                for MemoryPort {
+                    clock,
+                    name,
+                    ty: _,
+                    kind: _,
+                } in ports
+                {
+                    if let Some(clock) = clock {
+                        try_rename(clock, &final_aliases);
+                    }
                     try_rename(name, &final_aliases);
                 }
             }

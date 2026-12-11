@@ -3,17 +3,17 @@ source: spade-tests/src/inline.rs
 expression: "itertools :: Itertools ::\njoin(& mut items.iter().map(| item | format! (\"{item}\")), \"\\n\")"
 ---
 entity \test () -> () {
-	const e1029: bool = true
-	let x_n971: bool = Alias(e1029)
-	let e1028: () = Nop()
-	let e1026: () = Alias(e1028)
-	let e7: () = Alias(e1026)
+	const e1015: bool = true
+	let x_n976: bool = Alias(e1015)
+	let e1014: () = Nop()
+	let e1012: () = Alias(e1014)
+	let e7: () = Alias(e1012)
 	let __n189: () = Alias(e7)
-	const e1037: bool = true
-	let x_n973: bool = Alias(e1037)
-	let e1036: () = Nop()
-	let e1034: () = Alias(e1036)
-	let e9: () = Alias(e1034)
+	const e1023: bool = true
+	let x_n978: bool = Alias(e1023)
+	let e1022: () = Nop()
+	let e1020: () = Alias(e1022)
+	let e9: () = Alias(e1020)
 	let __n190: () = Alias(e9)
 	let e6: () = Nop()
 } => e6

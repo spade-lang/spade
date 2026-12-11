@@ -1717,6 +1717,45 @@ mod tests {
         "
     }
 
+    snapshot_error! {
+        combinational_read_memory_port_with_clock_is_error,
+        "
+            entity test(clk: clock) {
+                memory {
+                    r(clk): std::mem::Ro<bool, 8, 0>,
+                };
+
+                let _ = r.read_comb(None);
+            }
+        "
+    }
+
+    snapshot_error! {
+        sequential_read_memory_port_without_clock_is_error,
+        "
+            entity test(clk: clock) {
+                memory {
+                    r: std::mem::Ro<bool, 8, 1>,
+                };
+
+                let _ = r.inst(1) read(clk, None);
+            }
+        "
+    }
+
+    snapshot_error! {
+        sequential_write_memory_port_without_clock_is_error,
+        "
+            entity test(clk: clock) {
+                memory {
+                    w: std::mem::Wo<bool, 8, 1>,
+                };
+
+                let _ = w.write(None);
+            }
+        "
+    }
+
     #[test]
     fn port_pair_creation_works() {
         let code = "

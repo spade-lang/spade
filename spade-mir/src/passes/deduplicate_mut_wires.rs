@@ -2,7 +2,7 @@ use num::BigUint;
 use rustc_hash::FxHashMap as HashMap;
 use spade_common::location_info::{Loc, WithLocation};
 
-use crate::{Binding, Operator, Statement, ValueName};
+use crate::{Binding, MemoryPort, Operator, Statement, ValueName};
 
 use super::MirPass;
 
@@ -185,7 +185,19 @@ fn replace_duplicate_mut_wires(stmts: &[Loc<Statement>]) -> Vec<Loc<Statement>> 
                         initial,
                         ports: ports
                             .into_iter()
-                            .map(|(name, ty, kind)| (get_replacement(name), ty, kind))
+                            .map(
+                                |MemoryPort {
+                                     clock,
+                                     name,
+                                     ty,
+                                     kind,
+                                 }| MemoryPort {
+                                    clock: clock.map(|clock| get_replacement(clock)),
+                                    name: get_replacement(name),
+                                    ty,
+                                    kind,
+                                },
+                            )
                             .collect(),
                     })
                 }

@@ -3,20 +3,20 @@ source: spade-tests/src/hir_lowering.rs
 expression: "items.iter().map(| item | format! (\"{item}\")).join(\"\\n\")"
 ---
 entity \uwu ((e, e_n189, enum option [], option [])) -> bool {
-	let e1022: enum option [], option [] = Nop()
-	let e4: enum option [], option [] = Alias(e1022)
-	seal e1022: enum option [], option [] (variant 0)
+	let e1008: enum option [], option [] = Nop()
+	let e4: enum option [], option [] = Alias(e1008)
+	seal e1008: enum option [], option [] (variant 0)
 	const e6: int<7> = 6
 	const e7: int<7> = 8
-	let e1032: bool = Eq(e6, e7)
-	let e1030: bool = Alias(e1032)
-	let e5: bool = Alias(e1030)
-	let e1024: bool = IsEnumVariant(0)(e1022)
-	let e1025: bool = LogicalAnd(e1024, e5)
+	let e1018: bool = Eq(e6, e7)
+	let e1016: bool = Alias(e1018)
+	let e5: bool = Alias(e1016)
+	let e1010: bool = IsEnumVariant(0)(e1008)
+	let e1011: bool = LogicalAnd(e1010, e5)
 	const e8: bool = true
-	let e1026: enum option [], option [] = Nop()
-	let __n190: enum option [], option [] = Alias(e1026)
-	const e1027: bool = true
+	let e1012: enum option [], option [] = Nop()
+	let __n190: enum option [], option [] = Alias(e1012)
+	const e1013: bool = true
 	const e10: bool = false
-	let e2: bool = Match(e_n189, e1022, e1025, e8, e1026, e1027, e10)
+	let e2: bool = Match(e_n189, e1008, e1011, e8, e1012, e1013, e10)
 } => e2
