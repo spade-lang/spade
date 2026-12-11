@@ -8,9 +8,6 @@ mod uint;
 /// Also: `#int` Type Generic
 mod int;
 
-/// Represents a memory. See the documentation for `std::mem` for details
-mod Memory;
-
 /// A clock.
 mod clock;
 
