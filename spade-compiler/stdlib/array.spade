@@ -91,7 +91,7 @@ impl<T, #uint N> [T; N] {
     /// ```
     fn all(self, f: impl Fn(T) -> bool) -> bool {
         gen match N {
-            0 => false,
+            0 => true,
             _ => self.map(f).reduce_and(),
         }
     }
