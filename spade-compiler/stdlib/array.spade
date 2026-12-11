@@ -84,7 +84,7 @@ impl<T, #uint N> [T; N] {
     /// # Examples
     ///
     /// ```spade
-    /// assert [].any(fn |x| x == 0u8) == false;
+    /// assert [].all(fn |x| x == 0u8) == true;
     /// assert [7u8, 10u8, 13u8].all(fn |x| x > 5) == true;
     /// assert [7u8, 10u8, 13u8].all(fn |x| x > 12) == false;
     /// assert [7u8, 10u8, 13u8].all(fn |x| x > 20) == false;
