@@ -10,10 +10,10 @@ mod util;
 #[cfg(all(test, not(target_os = "macos")))]
 mod tests;
 
-#[cfg(all(any(target_os = "linux", target_os = "macos")))]
+#[cfg(all(feature = "jemalloc", any(target_os = "linux", target_os = "macos")))]
 use tikv_jemallocator::Jemalloc;
 
-#[cfg(all(any(target_os = "linux", target_os = "macos")))]
+#[cfg(all(feature = "jemalloc", any(target_os = "linux", target_os = "macos")))]
 #[global_allocator]
 static GLOBAL: Jemalloc = Jemalloc;
 
