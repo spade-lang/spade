@@ -21,7 +21,6 @@ use spade_hir::expression::OuterLambdaParam;
 use spade_types::meta_types::MetaType;
 
 use crate::Context;
-use crate::LocExt;
 use crate::Result;
 use crate::global_symbols::re_visit_type_declaration;
 use crate::global_symbols::visit_type_declaration;
@@ -125,7 +124,7 @@ pub fn visit_lambda(e: &ast::Expression, ctx: &mut Context) -> Result<hir::ExprK
         .map(|(_, _, clk, _)| ctx.symtab.add_local_variable(*clk).at_loc(clk));
     let arguments = actual_args
         .iter()
-        .map(|arg| arg.try_visit(visit_pattern, ctx))
+        .map(|arg| arg.try_map_ref(|p| visit_pattern(p, &None, ctx)))
         .collect::<Result<Vec<_>>>()?;
 
     let prev_pipeline_ctx = if unit_kind.is_pipeline() {

@@ -1,0 +1,19 @@
+---
+source: spade-tests/src/ast_lowering.rs
+---
+entity test(clk: clock) {
+    let data = 0u8;
+    reg(clk) data: uint<8> = data;
+}
+
+
+warning: Register shadows a previous variable
+  ┌─ testinput:3:14
+  │
+2 │     let data = 0u8;
+  │         ---- A variable named `data` was declared here
+3 │     reg(clk) data: uint<8> = data;
+  │              ^^^^ This shadows a previous variable
+  │
+  = note: After the =, `{prev}` will refer to the register value, not the shadowed previous value. This may make the register depend on itself in unintended ways.
+  = help: Consider giving the register another name

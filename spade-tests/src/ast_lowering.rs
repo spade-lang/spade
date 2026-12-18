@@ -2802,3 +2802,13 @@ snapshot_error! {
         }
     "
 }
+
+snapshot_error! {
+    registers_shadowing_emits_warning,
+    "
+        entity test(clk: clock) {
+            let data = 0u8;
+            reg(clk) data: uint<8> = data;
+        }
+    "
+}

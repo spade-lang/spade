@@ -147,23 +147,12 @@ impl Context {
 }
 
 trait LocExt<T> {
-    fn try_visit<V, U>(&self, visitor: V, context: &mut Context) -> Result<Loc<U>>
-    where
-        V: Fn(&T, &mut Context) -> Result<U>;
-
     fn visit<V, U>(&self, visitor: V, context: &mut Context) -> Loc<U>
     where
         V: Fn(&T, &mut Context) -> U;
 }
 
 impl<T> LocExt<T> for Loc<T> {
-    fn try_visit<V, U>(&self, visitor: V, context: &mut Context) -> Result<Loc<U>>
-    where
-        V: Fn(&T, &mut Context) -> Result<U>,
-    {
-        self.map_ref(|t| visitor(t, context)).map_err(|e, _| e)
-    }
-
     fn visit<V, U>(&self, visitor: V, context: &mut Context) -> Loc<U>
     where
         V: Fn(&T, &mut Context) -> U,
@@ -1811,7 +1800,15 @@ fn try_lookup_enum_variant(path: &Loc<Path>, ctx: &mut Context) -> Result<hir::P
     }
 }
 
-pub fn visit_pattern(p: &ast::Pattern, ctx: &mut Context) -> Result<hir::Pattern> {
+pub enum ShadowWarningReason {
+    Register,
+}
+
+pub fn visit_pattern(
+    p: &ast::Pattern,
+    shadow_warning: &Option<ShadowWarningReason>,
+    ctx: &mut Context,
+) -> Result<hir::Pattern> {
     let bind_variable = |ident: &Loc<Identifier>, ctx: &mut Context| {
         // Check if this is declaring a variable
         if let Some(state) = ctx.symtab.get_declaration(ident) {
@@ -1840,6 +1837,23 @@ pub fn visit_pattern(p: &ast::Pattern, ctx: &mut Context) -> Result<hir::Pattern
                 .note("Declared variables can only be defined once")),
             }
         } else {
+            if let Some(ShadowWarningReason::Register) = shadow_warning {
+                if let Ok((_, Thing::Variable(prev))) = ctx
+                    .symtab
+                    .lookup_thing(&Path::ident(ident.clone()).at_loc(ident), false)
+                {
+                    Diagnostic::warning(ident, "Register shadows a previous variable")
+                        .primary_label("This shadows a previous variable")
+                        .secondary_label(
+                            prev,
+                            format!("A variable named `{prev}` was declared here"),
+                        )
+                        .note("After the =, `{prev}` will refer to the register value, not the shadowed previous value. This may make the register depend on itself in unintended ways.")
+                        .help("Consider giving the register another name")
+                        .handle_in(&mut ctx.diags.lock().unwrap());
+                }
+            }
+
             Ok((
                 ctx.symtab
                     .add_thing(Path::ident(*ident), Thing::Variable(*ident), None, None),
@@ -1852,7 +1866,7 @@ pub fn visit_pattern(p: &ast::Pattern, ctx: &mut Context) -> Result<hir::Pattern
         ast::Pattern::Integer(val) => hir::PatternKind::Integer(val.clone().as_signed()),
         ast::Pattern::Bool(val) => hir::PatternKind::Bool(*val),
         ast::Pattern::Bound(name, inner) => {
-            let pat = visit_pattern(inner, ctx)?;
+            let pat = visit_pattern(inner, shadow_warning, ctx)?;
             let (name_id, pre_declared) = bind_variable(name, ctx)?;
 
             hir::PatternKind::Bound {
@@ -1884,14 +1898,14 @@ pub fn visit_pattern(p: &ast::Pattern, ctx: &mut Context) -> Result<hir::Pattern
         ast::Pattern::Tuple(pattern) => {
             let inner = pattern
                 .iter()
-                .map(|p| p.try_map_ref(|p| visit_pattern(p, ctx)))
+                .map(|p| p.try_map_ref(|p| visit_pattern(p, shadow_warning, ctx)))
                 .collect::<Result<_>>()?;
             hir::PatternKind::Tuple(inner)
         }
         ast::Pattern::Array(patterns) => {
             let inner = patterns
                 .iter()
-                .map(|p| p.try_map_ref(|p| visit_pattern(p, ctx)))
+                .map(|p| p.try_map_ref(|p| visit_pattern(p, shadow_warning, ctx)))
                 .collect::<Result<_>>()?;
             hir::PatternKind::Array(inner)
         }
@@ -1926,7 +1940,7 @@ pub fn visit_pattern(p: &ast::Pattern, ctx: &mut Context) -> Result<hir::Pattern
                                 }
                                 .at_loc(target)
                             });
-                            let new_pattern = visit_pattern(&ast_pattern, ctx)?;
+                            let new_pattern = visit_pattern(&ast_pattern, shadow_warning, ctx)?;
                             // Check if this is a new binding
                             if let Some(prev) = bound.get(target) {
                                 return Err(Diagnostic::from(
@@ -1982,7 +1996,7 @@ pub fn visit_pattern(p: &ast::Pattern, ctx: &mut Context) -> Result<hir::Pattern
                         .iter()
                         .zip(p.params.0.iter())
                         .map(|(p, arg)| {
-                            let pat = p.try_map_ref(|p| visit_pattern(p, ctx))?;
+                            let pat = p.try_map_ref(|p| visit_pattern(p, shadow_warning, ctx))?;
                             Ok(hir::PatternArgument {
                                 target: arg.name,
                                 value: pat,
@@ -2033,7 +2047,7 @@ fn try_visit_statement(
 
             let mut value = value.visit(visit_expression, ctx);
 
-            let pattern = pattern.try_visit(visit_pattern, ctx)?;
+            let pattern = pattern.try_map_ref(|p| visit_pattern(p, &None, ctx))?;
 
             attrs.lower(&mut |attr| match &attr.inner {
                 ast::Attribute::VerilogAttrs { entries }
@@ -2641,7 +2655,7 @@ fn visit_expression_result(e: &ast::Expression, ctx: &mut Context) -> Result<hir
                 .iter()
                 .map(|(pattern, if_condition, result)| {
                     ctx.symtab.new_scope();
-                    let p = pattern.try_visit(visit_pattern, ctx)?;
+                    let p = pattern.try_map_ref(|p| visit_pattern(p, &None, ctx))?;
                     let c = if_condition
                         .as_ref()
                         .map(|c| c.visit(visit_expression, ctx));
@@ -3047,7 +3061,9 @@ fn visit_memory(mem: &Loc<ast::Memory>, ctx: &mut Context) -> Result<Vec<Loc<hir
 fn visit_register(reg: &Loc<ast::Register>, ctx: &mut Context) -> Result<Vec<Loc<hir::Statement>>> {
     let (reg, loc) = reg.split_loc_ref();
 
-    let pattern = reg.pattern.try_visit(visit_pattern, ctx)?;
+    let pattern = reg
+        .pattern
+        .try_map_ref(|p| visit_pattern(p, &Some(ShadowWarningReason::Register), ctx))?;
 
     let clock = reg
         .clock
