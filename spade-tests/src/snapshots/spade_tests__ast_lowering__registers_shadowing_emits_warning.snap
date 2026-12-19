@@ -15,5 +15,13 @@ warning: Register shadows a previous variable
 3 │     reg(clk) data: uint<8> = data;
   │              ^^^^ This shadows a previous variable
   │
-  = note: After the =, `{prev}` will refer to the register value, not the shadowed previous value. This may make the register depend on itself in unintended ways.
-  = help: Consider giving the register another name
+note: In the right-hand side expression, `data` will refer to the last register value, not the previous variable. This early shadowing behavior may cause unintended consequences.
+  ┌─ testinput:3:30
+  │
+3 │     reg(clk) data: uint<8> = data;
+  │                              ^^^^ Any appearance of `data` here refers to the last register value
+  │
+  = Consider changing its name
+  │
+3 │     reg(clk) /* unambiguous_name */: uint<8> = data;
+  │              ~~~~~~~~~~~~~~~~~~~~~~

@@ -25,9 +25,12 @@ use lambda::visit_lambda;
 use num::{BigInt, BigUint, FromPrimitive, Zero};
 use pipelines::PipelineContext;
 use recursive::recursive;
-use spade_diagnostics::diag_list::{DiagList, ResultExt};
 use spade_diagnostics::diagnostic::SuggestionParts;
 use spade_diagnostics::{CodeBundle, Diagnostic, codespan::Span, diag_anyhow, diag_bail};
+use spade_diagnostics::{
+    diag_list::{DiagList, ResultExt},
+    diagnostic::Subdiagnostic,
+};
 use spade_hir::{Selfness, expression::Safety, symbol_table::TypeDeclKind};
 use spade_parser::{ExprBraces, Parser};
 use spade_types::meta_types::MetaType;
@@ -1801,7 +1804,7 @@ fn try_lookup_enum_variant(path: &Loc<Path>, ctx: &mut Context) -> Result<hir::P
 }
 
 pub enum ShadowWarningReason {
-    Register,
+    Register { rhs_loc: Loc<()> },
 }
 
 pub fn visit_pattern(
@@ -1837,7 +1840,7 @@ pub fn visit_pattern(
                 .note("Declared variables can only be defined once")),
             }
         } else {
-            if let Some(ShadowWarningReason::Register) = shadow_warning {
+            if let Some(ShadowWarningReason::Register { rhs_loc }) = shadow_warning {
                 if let Ok((_, Thing::Variable(prev))) = ctx
                     .symtab
                     .lookup_thing(&Path::ident(ident.clone()).at_loc(ident), false)
@@ -1848,8 +1851,12 @@ pub fn visit_pattern(
                             prev,
                             format!("A variable named `{prev}` was declared here"),
                         )
-                        .note("After the =, `{prev}` will refer to the register value, not the shadowed previous value. This may make the register depend on itself in unintended ways.")
-                        .help("Consider giving the register another name")
+                        .subdiagnostic(Subdiagnostic::span_note_with_label(
+                            rhs_loc,
+                            format!("In the right-hand side expression, `{prev}` will refer to the last register value, not the previous variable. This early shadowing behavior may cause unintended consequences."),
+                            format!("Any appearance of `{prev}` here refers to the last register value"),
+                        ))
+                        .span_suggest_replace("Consider changing its name", ident, "/* unambiguous_name */")
                         .handle_in(&mut ctx.diags.lock().unwrap());
                 }
             }
@@ -3061,9 +3068,15 @@ fn visit_memory(mem: &Loc<ast::Memory>, ctx: &mut Context) -> Result<Vec<Loc<hir
 fn visit_register(reg: &Loc<ast::Register>, ctx: &mut Context) -> Result<Vec<Loc<hir::Statement>>> {
     let (reg, loc) = reg.split_loc_ref();
 
-    let pattern = reg
-        .pattern
-        .try_map_ref(|p| visit_pattern(p, &Some(ShadowWarningReason::Register), ctx))?;
+    let pattern = reg.pattern.try_map_ref(|p| {
+        visit_pattern(
+            p,
+            &Some(ShadowWarningReason::Register {
+                rhs_loc: reg.value.loc(),
+            }),
+            ctx,
+        )
+    })?;
 
     let clock = reg
         .clock

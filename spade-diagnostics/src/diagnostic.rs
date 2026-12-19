@@ -159,6 +159,22 @@ impl Subdiagnostic {
             },
         }
     }
+
+    pub fn span_note_with_label(
+        span: impl Into<FullSpan>,
+        message: impl Into<Message>,
+        label: impl Into<Message>,
+    ) -> Self {
+        Subdiagnostic::SpannedNote {
+            level: SubdiagnosticLevel::Note,
+            labels: Labels {
+                message: message.into(),
+                span: span.into(),
+                primary_label: Some(label.into()),
+                secondary_labels: Vec::new(),
+            },
+        }
+    }
 }
 
 /// Builder for use with [Diagnostic::span_suggest_multipart].
